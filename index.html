@@ -1,982 +1,349 @@
 <!DOCTYPE html>
-<html lang="en" class="antialiased">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#4f46e5" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Delights Flow" />
-  <title>Delights Flow — Money &amp; Shop Tracker</title>
-
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cg transform='translate(112 112) scale(12)' fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a2.25 2.25 0 0 0-2.25-2.25H15a3 3 0 1 1-6 0H5.25A2.25 2.25 0 0 0 3 12m18 0v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 9m18 0V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v3'/%3E%3C/g%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' fill='url(%23g)'/%3E%3Cg transform='translate(112 112) scale(12)' fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a2.25 2.25 0 0 0-2.25-2.25H15a3 3 0 1 1-6 0H5.25A2.25 2.25 0 0 0 3 12m18 0v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 9m18 0V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v3'/%3E%3C/g%3E%3C/svg%3E" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
-
-  <script>
-    try {
-      const dm = localStorage.getItem('df_dark');
-      if (dm === '1' || (dm === null && matchMedia('(prefers-color-scheme:dark)').matches)) document.documentElement.classList.add('dark');
-    } catch {}
-  </script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] } } } };</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Delights Chords</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1117'/%3E%3Cpath d='M32 10c12 0 20 8 20 18 0 12-12 24-20 26-8-2-20-14-20-26 0-10 8-18 20-18z' fill='%23f59e0b'/%3E%3Ccircle cx='32' cy='28' r='6' fill='%230d1117'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans min-h-screen overflow-x-hidden transition-colors duration-150 selection:bg-indigo-500 selection:text-white">
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- SCREEN 0: LOADING SPLASH -->
-  <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 gap-3 px-6">
-    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-xl shadow-indigo-500/30 animate-pulse">
-      <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 0 0-2.25-2.25H15a3 3 0 1 1-6 0H5.25A2.25 2.25 0 0 0 3 12m18 0v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 9m18 0V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v3" /></svg>
+  <!-- Top Header -->
+  <header id="appHeader" class="app-header">
+    <div class="header-left">
+      <button id="btnBack" class="icon-btn hidden" aria-label="Back">←</button>
+      <div class="brand-wrap">
+        <span id="headerTitle" class="header-title">Delights Chords</span>
+        <span id="sharedBadge" class="badge-shared hidden">Shared View</span>
+      </div>
     </div>
-    <p id="loading-status" class="text-sm font-bold text-slate-600 dark:text-slate-300 text-center">Loading Delights Flow...</p>
-    <p id="loading-detail" class="hidden max-w-xs text-center text-xs text-rose-500 dark:text-rose-400 break-words"></p>
-    <div id="loading-actions" class="hidden flex flex-wrap items-center justify-center gap-2 pt-2">
-      <button id="loading-retry-btn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Retry</button>
-      <button id="loading-signin-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">Sign In</button>
-      <button id="loading-reset-btn" type="button" class="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 text-xs font-bold">Reset Cache</button>
+    <div class="header-actions">
+      <button id="btnAddSong" class="btn btn-primary btn-sm">+ Song</button>
+      <button id="btnEditSong" class="btn btn-ghost btn-sm hidden">Edit</button>
+      <button id="btnShareSong" class="btn btn-ghost btn-sm hidden">Share</button>
+      <button id="btnSaveSharedCopy" class="btn btn-primary btn-sm hidden">Save Copy</button>
+      <button id="btnSettings" class="icon-btn" aria-label="Settings" title="Settings">⚙</button>
     </div>
-  </div>
-  <script>
-    window.__dfBooted = false;
-    window.__dfSetLoadStatus = (m, d, a) => {
-      const st = document.getElementById('loading-status'), dt = document.getElementById('loading-detail'), ac = document.getElementById('loading-actions');
-      if (st && m) st.textContent = m;
-      if (dt) { dt.textContent = d || ''; dt.classList.toggle('hidden', !d); }
-      if (ac && a) ac.classList.remove('hidden');
-    };
-    document.getElementById('loading-retry-btn').onclick = () => location.reload();
-    document.getElementById('loading-signin-btn').onclick = () => { document.getElementById('loading-screen').classList.add('hidden'); document.getElementById('auth-screen').classList.remove('hidden'); };
-    // Clear local snapshots, Cache Storage, and active Service Workers for a clean recovery
-    document.getElementById('loading-reset-btn').onclick = () => {
-      try { Object.keys(localStorage).forEach((k) => { if (k.startsWith('df_') && k !== 'df_dark' && k !== 'df_privacy') localStorage.removeItem(k); }); } catch {}
-      const tasks = [];
-      if ('caches' in window) tasks.push(caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k)))).catch(() => {}));
-      if ('serviceWorker' in navigator) tasks.push(navigator.serviceWorker.getRegistrations().then((rs) => Promise.all(rs.map((r) => r.unregister()))).catch(() => {}));
-      Promise.allSettled(tasks).finally(() => location.reload());
-    };
-    setTimeout(() => {
-      const s = document.getElementById('loading-screen');
-      if (s && !s.classList.contains('hidden')) {
-        if (!window.__dfBooted) window.__dfSetLoadStatus('App scripts are taking too long.', 'Try Retry or Reset Cache.', true);
-        else document.getElementById('loading-actions').classList.remove('hidden');
-      }
-    }, 6500);
-  </script>
+  </header>
 
-  <!-- SCREEN 1: AUTHENTICATION (DIRECT GOOGLE GIS + EMAIL/PASSWORD) -->
-  <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-indigo-50/40 to-sky-50/50 dark:from-slate-950 dark:via-indigo-950/30 dark:to-slate-950">
-    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 space-y-6">
-      <div class="text-center space-y-2">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30" data-ico="brand"></div>
-        <h1 class="text-2xl font-extrabold tracking-tight">Delights Flow</h1>
-        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Private multi-user money &amp; online shop tracker</p>
-      </div>
-      <div class="space-y-2">
-        <div id="google-gis-loading" class="w-full py-2.5 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 text-xs font-semibold text-center animate-pulse">Loading Google Sign-In...</div>
-        <div id="google-gis-btn" class="w-full flex justify-center min-h-[44px]"></div>
-        <button id="google-signin-btn" type="button" class="hidden w-full py-3 px-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-sm flex items-center justify-center gap-3 shadow-sm">
-          <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5.04c1.64 0 3.12.56 4.28 1.67l3.21-3.21C17.55 1.69 14.99.6 12 .6 7.36.6 3.36 3.26 1.44 7.13l3.74 2.9C6.07 7.18 8.79 5.04 12 5.04z"/><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.7 2.87c2.16-1.99 3.72-4.93 3.72-8.69z"/><path fill="#FBBC05" d="M5.18 14.97a7.02 7.02 0 0 1 0-4.94L1.44 7.13a11.4 11.4 0 0 0 0 10.74l3.74-2.9z"/><path fill="#34A853" d="M12 23.4c3.24 0 5.95-1.07 7.93-2.91l-3.7-2.87c-1.08.72-2.45 1.15-4.23 1.15-3.21 0-5.93-2.14-6.82-5.04l-3.74 2.9C3.36 20.74 7.36 23.4 12 23.4z"/></svg>
-          <span>Continue with Google</span>
-        </button>
-      </div>
-      <div class="flex items-center gap-3"><div class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></div><span class="text-[11px] font-bold uppercase text-slate-400">Or Email</span><div class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></div></div>
-      <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
-        <button id="auth-tab-signin" type="button" class="py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-indigo-600 shadow-sm">Sign In</button>
-        <button id="auth-tab-signup" type="button" class="py-2 rounded-xl text-xs font-bold text-slate-500">Create Account</button>
-      </div>
-      <form id="auth-email-form" class="space-y-3.5">
-        <div id="auth-name-wrap" class="hidden space-y-1"><label for="auth-name" class="text-xs font-semibold text-slate-500">Your Name</label><input id="auth-name" type="text" maxlength="32" placeholder="e.g. Su Su" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
-        <div class="space-y-1"><label for="auth-email" class="text-xs font-semibold text-slate-500">Email</label><input id="auth-email" type="email" required autocomplete="email" placeholder="you@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
-        <div class="space-y-1">
-          <div class="flex justify-between"><label for="auth-password" class="text-xs font-semibold text-slate-500">Password</label><button id="auth-forgot-btn" type="button" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Forgot password?</button></div>
-          <input id="auth-password" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+  <main class="app-main">
+    <!-- VIEW 1: LIBRARY -->
+    <section id="viewLibrary" class="view">
+      <div class="library-controls">
+        <div class="search-box">
+          <input id="searchInput" type="search" placeholder="Search title, artist, or lyrics..." autocomplete="off">
+          <button id="btnClearSearch" class="clear-btn hidden" aria-label="Clear search">✕</button>
         </div>
-        <div id="auth-error-box" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold"></div>
-        <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/25">Sign In</button>
-      </form>
-    </div>
-  </div>
+        <div class="filter-bar">
+          <button id="btnFilterFav" class="chip-btn" aria-pressed="false">★ Favorites</button>
+          <select id="sortSelect" class="compact-select" aria-label="Sort songs">
+            <option value="updated">Recent</option>
+            <option value="title">Title A–Z</option>
+            <option value="artist">Artist A–Z</option>
+          </select>
+          <span id="syncStatusPill" class="sync-pill">Offline Local</span>
+        </div>
+        <div id="tagFilterRow" class="tag-filter-row hidden"></div>
+      </div>
 
-  <!-- SCREEN 2: WORKSPACE ONBOARDING -->
-  <div id="workspace-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-indigo-50/40 to-sky-50/50 dark:from-slate-950 dark:via-indigo-950/30 dark:to-slate-950">
-    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 space-y-6">
-      <div class="flex items-center justify-between gap-2">
-        <div class="min-w-0"><h2 class="text-xl font-extrabold">Set Up Your Ledger</h2><p id="ws-user-email" class="text-xs text-slate-500 mt-0.5 truncate"></p></div>
-        <div class="flex gap-1.5 shrink-0">
-          <button id="ws-back-btn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-xs font-bold text-indigo-600">Back</button>
-          <button id="ws-signout-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">Sign Out</button>
+      <div id="songCount" class="song-count"></div>
+      <div id="songList" class="song-list"></div>
+
+      <div id="emptyLibrary" class="empty-state hidden">
+        <div class="empty-icon">🎸</div>
+        <h2>Your songbook is empty</h2>
+        <p>Add your favorite lyrics and chords, or load a sample song to test transpose, auto-scroll, and fretboard diagrams.</p>
+        <div class="empty-actions">
+          <button id="btnEmptyAdd" class="btn btn-primary">+ Add First Song</button>
+          <button id="btnLoadSample" class="btn btn-ghost">Load Sample Song</button>
         </div>
       </div>
-      <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
-        <button id="ws-tab-create" type="button" class="py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-indigo-600 shadow-sm">Create New Ledger</button>
-        <button id="ws-tab-join" type="button" class="py-2 rounded-xl text-xs font-bold text-slate-500">Join Partner's</button>
-      </div>
-      <form id="ws-create-form" class="space-y-4">
-        <div class="space-y-1"><label for="ws-create-name" class="text-xs font-semibold text-slate-500">Ledger Name</label><input id="ws-create-name" type="text" required maxlength="32" value="My Ledger" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" /></div>
-        <div class="grid grid-cols-2 gap-3">
-          <div class="space-y-1"><label for="ws-create-currency" class="text-xs font-semibold text-slate-500">Currency</label><input id="ws-create-currency" type="text" required maxlength="8" value="Ks" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" /></div>
-          <div class="space-y-1"><label for="ws-create-pin" class="text-xs font-semibold text-slate-500">Partner Join PIN</label><input id="ws-create-pin" type="text" required minlength="4" maxlength="12" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono font-bold" /></div>
-        </div>
-        <p class="text-[11px] text-slate-500 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl">Starts clean with <strong>Cash</strong> and <strong>Bank</strong>. Add custom wallets anytime in Manage Wallets.</p>
-        <div id="ws-create-error" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-xs font-semibold"></div>
-        <button id="ws-create-btn" type="submit" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg">Create Private Ledger</button>
-      </form>
-      <form id="ws-join-form" class="hidden space-y-4">
-        <div class="space-y-1"><label for="ws-join-id" class="text-xs font-semibold text-slate-500">Workspace ID</label><input id="ws-join-id" type="text" required placeholder="e.g. df-8k2m9p4x" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono font-semibold" /></div>
-        <div class="space-y-1"><label for="ws-join-pin" class="text-xs font-semibold text-slate-500">Join PIN</label><input id="ws-join-pin" type="text" required minlength="4" placeholder="Enter exact PIN" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono font-bold" /></div>
-        <div id="ws-join-error" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-xs font-semibold"></div>
-        <button id="ws-join-btn" type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg">Join Shared Ledger</button>
-      </form>
-    </div>
-  </div>
+    </section>
 
-  <!-- SCREEN 3: UNIFIED SPA APP SHELL -->
-  <div id="app-shell" class="hidden min-h-screen flex flex-col md:flex-row">
+    <!-- VIEW 2: SONG PERFORMANCE -->
+    <section id="viewSong" class="view hidden">
+      <div class="song-hero">
+        <div class="song-hero-top">
+          <div>
+            <h1 id="songTitleDisplay" class="song-title"></h1>
+            <div id="songArtistDisplay" class="song-artist"></div>
+          </div>
+          <button id="btnToggleFav" class="icon-btn fav-btn" aria-label="Toggle favorite">☆</button>
+        </div>
+        <div id="songMetaRow" class="meta-row"></div>
+        <div id="songNotesDisplay" class="song-notes hidden"></div>
+      </div>
 
-    <!-- DESKTOP SIDEBAR -->
-    <aside class="hidden md:flex md:flex-col md:w-64 lg:w-72 md:fixed md:inset-y-0 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 z-30">
-      <div class="p-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800/80">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 shrink-0" data-ico="brand"></div>
-          <div class="min-w-0"><h1 class="text-base font-extrabold tracking-tight leading-none truncate">Delights Flow</h1><p id="sidebar-workspace-label" class="text-xs text-slate-500 mt-1 font-medium truncate">My Ledger</p></div>
+      <!-- Performance Toolbar -->
+      <div class="perf-toolbar">
+        <div class="tool-group">
+          <span class="tool-label">Transpose</span>
+          <button id="btnTransDown" class="tool-btn" aria-label="Transpose down">−</button>
+          <span id="transposeReadout" class="tool-val">0</span>
+          <button id="btnTransUp" class="tool-btn" aria-label="Transpose up">+</button>
         </div>
-        <button id="desktop-theme-btn" type="button" title="Toggle dark mode" aria-label="Toggle dark mode" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"><span class="theme-icon-slot"></span></button>
-      </div>
-      <div class="p-4 space-y-2">
-        <button id="desktop-add-btn" type="button" class="w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-indigo-600/25">+ New Money Entry</button>
-        <button id="desktop-shop-sale-btn" type="button" class="w-full py-2.5 px-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 font-bold text-xs">+ Record Shop Sale</button>
-      </div>
-      <nav class="flex-1 px-3 space-y-1.5">
-        <button data-nav="overview" type="button" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold"><span data-ico="grid"></span><span>Overview</span></button>
-        <button data-nav="shop" type="button" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold"><span class="flex items-center gap-3"><span data-ico="shop"></span><span>Shop</span></span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300">Sales</span></button>
-        <button data-nav="analytics" type="button" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold"><span data-ico="chart"></span><span>Analytics</span></button>
-        <button data-nav="history" type="button" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold"><span data-ico="list"></span><span>History</span></button>
-        <button id="desktop-settings-btn" type="button" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/80"><span data-ico="sliders"></span><span>Settings</span></button>
-      </nav>
-      <div class="p-4 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
-        <div class="bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl grid grid-cols-2 gap-1 text-[11px] font-semibold">
-          <button data-quick-person="person1" type="button" class="quick-person-btn py-2 px-1 rounded-lg truncate">P1</button>
-          <button data-quick-person="person2" type="button" class="quick-person-btn py-2 px-1 rounded-lg truncate">P2</button>
+
+        <div class="tool-group">
+          <label for="capoSelect" class="tool-label">Capo</label>
+          <select id="capoSelect" class="compact-select">
+            <option value="0">None</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+            <option value="11">11</option>
+          </select>
         </div>
-        <div class="flex items-center justify-between px-2 text-xs">
-          <div class="flex items-center gap-2 min-w-0"><span class="sync-dot w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span><span class="sync-text text-slate-500 font-medium truncate">Connecting...</span></div>
-          <button id="sidebar-open-sync" type="button" class="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold shrink-0">Invite</button>
+
+        <div class="tool-group">
+          <button id="btnFontDown" class="tool-btn" aria-label="Decrease font">A−</button>
+          <button id="btnFontUp" class="tool-btn" aria-label="Increase font">A+</button>
+        </div>
+
+        <div class="tool-group">
+          <button id="btnToggleChordsBar" class="tool-btn" title="Toggle chords strip">Chords</button>
+          <button id="btnToggleCols" class="tool-btn desktop-only" title="Toggle 2-column view">2 Col</button>
+          <button id="btnSaveViewPrefs" class="btn btn-primary btn-xs hidden">Save</button>
         </div>
       </div>
-    </aside>
 
-    <!-- MOBILE HEADER -->
-    <header class="md:hidden sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 py-3">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-md shrink-0" data-ico="brand"></div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5"><h1 class="text-base font-extrabold tracking-tight truncate">Delights Flow</h1><span class="sync-dot w-2 h-2 rounded-full bg-amber-400 shrink-0"></span></div>
-            <p id="mobile-header-subtitle" class="text-[11px] font-medium text-slate-500 truncate">My Ledger</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-1 shrink-0">
-          <button id="mobile-person-pill" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border">P1</button>
-          <button id="mobile-theme-btn" type="button" title="Dark Mode" aria-label="Toggle dark mode" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"><span class="theme-icon-slot"></span></button>
-          <button id="mobile-settings-btn" type="button" title="Settings" aria-label="Settings" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" data-ico="sliders"></button>
-        </div>
+      <!-- Chords Used Strip -->
+      <div id="chordsUsedStrip" class="chords-strip hidden"></div>
+
+      <!-- Rendered Sheet -->
+      <article id="songBody" class="song-body"></article>
+
+      <!-- Floating Auto-Scroll Dock -->
+      <div id="scrollDock" class="scroll-dock">
+        <button id="btnScrollToggle" class="btn btn-primary btn-sm scroll-play-btn">▶ Scroll</button>
+        <span id="scrollCountdown" class="countdown-badge hidden">3</span>
+        <input id="scrollSpeedSlider" type="range" min="1" max="100" value="30" aria-label="Scroll speed">
+        <span id="scrollSpeedVal" class="speed-val">30</span>
+        <span id="wakeLockBadge" class="wake-badge hidden" title="Screen Wake Lock active">☀</span>
+        <button id="btnScrollTop" class="icon-btn btn-xs" aria-label="Scroll to top" title="Top">↑</button>
       </div>
-    </header>
+    </section>
 
-    <!-- MAIN CONTENT -->
-    <main class="flex-1 md:ml-64 lg:ml-72 pb-28 md:pb-10">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
-
-        <!-- VIEW 1: MONEY OVERVIEW -->
-        <section id="view-overview" class="space-y-6">
-          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-5 sm:p-7 shadow-xl border border-white/10">
-            <div class="pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full bg-indigo-500/20 blur-3xl"></div>
-            <div class="pointer-events-none absolute -bottom-24 -left-12 w-56 h-56 rounded-full bg-sky-500/15 blur-3xl"></div>
-            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-              <div class="space-y-2">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span id="hero-wallet-count-label" class="text-xs sm:text-sm font-medium uppercase tracking-wider text-indigo-200/90">Total Net Balance</span>
-                  <span id="overview-month-pill" class="px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-semibold text-indigo-100">Month</span>
-                  <button id="hero-privacy-btn" type="button" title="Hide / Show Balances" aria-label="Hide or show balances" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-indigo-100"><span class="privacy-icon-slot"></span></button>
-                </div>
-                <div id="hero-total-balance" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight tabular-nums break-words">0 Ks</div>
-              </div>
-              <div class="grid grid-cols-2 gap-2.5 sm:gap-3 w-full lg:w-auto lg:min-w-[380px]">
-                <div class="rounded-2xl bg-white/10 backdrop-blur-sm p-3.5 border border-white/10"><div class="text-emerald-300 text-xs font-semibold mb-1">↗ Income</div><div id="hero-month-income" class="text-sm sm:text-base font-extrabold tabular-nums break-words">0 Ks</div></div>
-                <div class="rounded-2xl bg-white/10 backdrop-blur-sm p-3.5 border border-white/10"><div class="text-rose-300 text-xs font-semibold mb-1">↘ Expense</div><div id="hero-month-expense" class="text-sm sm:text-base font-extrabold tabular-nums break-words">0 Ks</div></div>
-                <div class="col-span-2 rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 border border-white/10 flex items-center justify-between gap-3"><span class="text-sky-300 text-xs sm:text-sm font-semibold shrink-0">═ Net Savings</span><span id="hero-month-net" class="text-base sm:text-lg font-extrabold tabular-nums text-right break-words">0 Ks</span></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="space-y-3">
-            <div class="flex items-center justify-between">
-              <div><h2 id="overview-wallets-title" class="text-base sm:text-lg font-bold">Your Wallets</h2><p class="text-xs text-slate-500">Tap a wallet to view its transactions</p></div>
-              <button id="overview-edit-wallets-btn" type="button" class="text-xs sm:text-sm font-semibold text-indigo-600 dark:text-indigo-400 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50">Manage Wallets</button>
-            </div>
-            <div id="wallets-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4"></div>
-          </div>
-
-          <div class="space-y-3">
-            <div class="flex items-center justify-between">
-              <div><h2 class="text-base sm:text-lg font-bold">Quick Templates</h2><p class="text-xs text-slate-500">Tap once to log frequent entries</p></div>
-              <button id="open-templates-modal-btn" type="button" class="text-xs sm:text-sm font-semibold text-indigo-600 dark:text-indigo-400 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50">+ Manage</button>
-            </div>
-            <div id="quick-templates-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
-          </div>
-
-          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
-              <h2 class="text-base sm:text-lg font-bold">Recent Activity</h2>
-              <button id="overview-view-all-btn" type="button" class="text-xs sm:text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">View All →</button>
-            </div>
-            <div id="recent-transactions-list" class="divide-y divide-slate-100 dark:divide-slate-800/70"></div>
-          </div>
-        </section>
-
-        <!-- VIEW 2: SHOP HOME -->
-        <section id="view-shop" class="hidden space-y-6">
-          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-amber-950/90 to-slate-900 text-white p-5 sm:p-7 shadow-xl border border-white/10">
-            <div class="pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full bg-amber-500/20 blur-3xl"></div>
-            <div class="pointer-events-none absolute -bottom-24 -left-12 w-56 h-56 rounded-full bg-emerald-500/15 blur-3xl"></div>
-            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-              <div class="space-y-2">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-xs sm:text-sm font-medium uppercase tracking-wider text-amber-200/90">Today's Sales</span>
-                  <span id="hero-today-date" class="px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-semibold text-amber-100">Today</span>
-                </div>
-                <div id="hero-daily-sales" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight tabular-nums break-words">0 Ks</div>
-              </div>
-              <div class="grid grid-cols-2 gap-2.5 sm:gap-3 w-full lg:w-auto lg:min-w-[380px]">
-                <div class="rounded-2xl bg-white/10 backdrop-blur-sm p-3.5 border border-white/10"><div class="text-emerald-300 text-xs font-semibold mb-1">↗ Total Revenue</div><div id="hero-total-revenue" class="text-sm sm:text-base font-extrabold tabular-nums break-words">0 Ks</div></div>
-                <div class="rounded-2xl bg-white/10 backdrop-blur-sm p-3.5 border border-white/10"><div class="text-rose-300 text-xs font-semibold mb-1">↘ Total Capital</div><div id="hero-total-capital" class="text-sm sm:text-base font-extrabold tabular-nums break-words">0 Ks</div></div>
-                <div class="col-span-2 rounded-2xl bg-white/10 backdrop-blur-sm px-4 py-3 border border-white/10 flex items-center justify-between gap-3"><span id="hero-net-label" class="text-amber-300 text-xs sm:text-sm font-semibold shrink-0">═ Net Profit</span><span id="hero-net-profit" class="text-base sm:text-lg font-extrabold tabular-nums text-right break-words">0 Ks</span></div>
-                <button id="hero-pending-cod-btn" type="button" class="col-span-2 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-[0.99] px-4 py-2.5 border border-amber-300/30 flex items-center justify-between gap-3 text-left"><span class="text-amber-200 text-xs font-bold shrink-0">⏳ Pending COD</span><span id="hero-pending-cod" class="text-sm sm:text-base font-extrabold text-amber-200 tabular-nums text-right break-words">0 Ks</span></button>
-              </div>
-            </div>
-          </div>
-
-          <div class="space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div><h2 class="text-base sm:text-lg font-bold">Shops</h2><p class="text-xs text-slate-500">Tap any shop to view its sales &amp; COD history</p></div>
-              <button id="manage-shops-btn" type="button" class="text-xs sm:text-sm font-semibold text-amber-700 dark:text-amber-300 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 shrink-0">Manage Shops</button>
-            </div>
-            <div id="shops-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
-          </div>
-
-          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
-              <h2 class="text-base sm:text-lg font-bold">Recent Shop Activity</h2>
-              <button id="shop-view-all-history-btn" type="button" class="text-xs sm:text-sm font-semibold text-amber-600 dark:text-amber-400 hover:underline">View All →</button>
-            </div>
-            <div id="shop-recent-list" class="divide-y divide-slate-100 dark:divide-slate-800/70"></div>
-          </div>
-        </section>
-
-        <!-- VIEW 3: UNIFIED HISTORY (WALLET | SHOP) -->
-        <section id="view-history" class="hidden space-y-5">
-          <div class="p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800/90 flex gap-1 max-w-sm">
-            <button id="history-sub-money" type="button" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold">Wallet</button>
-            <button id="history-sub-shop" type="button" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold">🛍️ Shop</button>
-          </div>
-
-          <!-- Wallet History Panel -->
-          <div id="history-panel-money" class="space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div><h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Wallet History</h2><p class="text-xs sm:text-sm text-slate-500">Filter by wallet, owner, or scope, view calendar, or export</p></div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700">
-                  <button id="history-mode-list" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold">List</button>
-                  <button id="history-mode-calendar" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold">Calendar</button>
-                </div>
-                <button id="export-csv-btn" type="button" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold shadow-sm">↓ Export CSV</button>
-              </div>
-            </div>
-
-            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3.5">
-              <input id="filter-search" type="text" placeholder="Search note, category, wallet, customer, or amount..." class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
-                <select id="filter-month" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium"></select>
-                <select id="filter-wallet" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium"></select>
-                <select id="filter-type" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium"><option value="all">All Types</option><option value="expense">Expense</option><option value="income">Income</option><option value="transfer">Transfer</option></select>
-                <select id="filter-person" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium"><option value="all">All Owners</option><option value="person1">Person 1</option><option value="person2">Person 2</option><option value="shared">Shared (Both)</option><option value="shop">Shop</option></select>
-                <select id="filter-scope" class="col-span-2 lg:col-span-1 w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium"><option value="all">Personal + Shop</option><option value="personal">Personal Only</option><option value="shop">Shop Only</option></select>
-              </div>
-              <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div id="history-summary-stats" class="flex flex-wrap items-center gap-3 font-semibold"></div>
-                <button id="clear-filters-btn" type="button" class="hidden text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">Reset filters</button>
-              </div>
-            </div>
-
-            <div id="history-calendar-wrap" class="hidden space-y-4">
-              <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
-                <div class="flex items-center justify-between gap-2">
-                  <button id="cal-prev-month" type="button" aria-label="Previous month" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">‹</button>
-                  <div class="flex items-center gap-2"><h3 id="cal-month-title" class="text-sm sm:text-base font-extrabold">Month</h3><button id="cal-today-btn" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 text-[11px] font-bold">Today</button></div>
-                  <button id="cal-next-month" type="button" aria-label="Next month" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">›</button>
-                </div>
-                <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase text-slate-400"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
-                <div id="calendar-days-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
-              </div>
-              <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-                <div class="px-4 sm:px-5 py-3.5 bg-slate-50/90 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                  <div class="min-w-0"><h4 id="cal-selected-date-title" class="text-sm font-extrabold truncate">Today</h4><p id="cal-selected-date-summary" class="text-[11px] font-semibold text-slate-500">0 entries</p></div>
-                  <button id="cal-add-for-date-btn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shrink-0">+ Add on Day</button>
-                </div>
-                <div id="cal-selected-day-list" class="divide-y divide-slate-100 dark:divide-slate-800/70"></div>
-              </div>
-            </div>
-
-            <div id="history-grouped-list" class="space-y-4"></div>
-          </div>
-
-          <!-- Shop History Panel (LIST | CALENDAR) -->
-          <div id="history-panel-shop" class="hidden space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div><h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Shop History</h2><p class="text-xs sm:text-sm text-slate-500">Filter by shop, month, or COD · View calendar or receipts</p></div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700">
-                  <button id="shop-history-mode-list" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold">List</button>
-                  <button id="shop-history-mode-calendar" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold">Calendar</button>
-                </div>
-                <button id="export-shop-csv-btn" type="button" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold shadow-sm">↓ Export CSV</button>
-              </div>
-            </div>
-            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm space-y-3">
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                <input id="shop-search" type="text" placeholder="Search customer, item, receipt #, or note..." class="sm:col-span-5 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-                <select id="shop-filter-month" class="sm:col-span-3 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold"></select>
-                <select id="shop-filter-cat" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold"></select>
-                <select id="shop-filter-type" class="sm:col-span-2 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold"><option value="all">Sales + Capital</option><option value="sale">Sales Only</option><option value="pending_cod">Pending COD</option><option value="capital">Capital Only</option></select>
-              </div>
-              <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
-                <div id="shop-filter-summary" class="flex flex-wrap items-center gap-3"></div>
-                <button id="shop-reset-filters-btn" type="button" class="hidden text-amber-600 dark:text-amber-400 hover:underline">Reset filters</button>
-              </div>
-            </div>
-
-            <div id="shop-history-calendar-wrap" class="hidden space-y-4">
-              <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
-                <div class="flex items-center justify-between gap-2">
-                  <button id="shop-cal-prev-month" type="button" aria-label="Previous month" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">‹</button>
-                  <div class="flex items-center gap-2"><h3 id="shop-cal-month-title" class="text-sm sm:text-base font-extrabold">Month</h3><button id="shop-cal-today-btn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-[11px] font-bold">Today</button></div>
-                  <button id="shop-cal-next-month" type="button" aria-label="Next month" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">›</button>
-                </div>
-                <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase text-slate-400"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
-                <div id="shop-calendar-days-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
-              </div>
-              <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
-                <div class="px-4 sm:px-5 py-3.5 bg-slate-50/90 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                  <div class="min-w-0"><h4 id="shop-cal-selected-date-title" class="text-sm font-extrabold truncate">Today</h4><p id="shop-cal-selected-date-summary" class="text-[11px] font-semibold text-slate-500">0 records</p></div>
-                  <button id="shop-cal-add-for-date-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0">+ Add Sale</button>
-                </div>
-                <div id="shop-cal-selected-day-list" class="divide-y divide-slate-100 dark:divide-slate-800/70"></div>
-              </div>
-            </div>
-
-            <div id="shop-history-list" class="space-y-3"></div>
-          </div>
-        </section>
-
-        <!-- VIEW 4: UNIFIED ANALYTICS (MONEY | SHOP) -->
-        <section id="view-analytics" class="hidden space-y-6">
-          <div class="p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800/90 flex gap-1 max-w-sm">
-            <button id="analytics-sub-money" type="button" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold">Money Analytics</button>
-            <button id="analytics-sub-shop" type="button" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold">🛍️ Shop Analytics</button>
-          </div>
-
-          <!-- Money Analytics Panel -->
-          <div id="analytics-panel-money" class="space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div><h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Analytics &amp; Summary</h2><p class="text-xs sm:text-sm text-slate-500">Toggle between Personal, Shop, or Combined reports</p></div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <select id="analytics-scope-select" class="px-3 py-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-bold shadow-sm"><option value="all">Personal + Shop</option><option value="personal">Personal Only</option><option value="shop">Shop Only</option></select>
-                <div class="flex items-center gap-1 bg-white dark:bg-slate-900 p-1 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                  <button id="analytics-prev-month" type="button" aria-label="Previous month" class="px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-bold">‹</button>
-                  <select id="analytics-month-select" class="bg-transparent text-xs sm:text-sm font-bold px-1 py-1 focus:outline-none"></select>
-                  <button id="analytics-next-month" type="button" aria-label="Next month" class="px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-bold">›</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm"><p class="text-xs font-semibold text-slate-500">Period Income</p><p id="kpi-income" class="text-base sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums break-words">0 Ks</p></div>
-              <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm"><p class="text-xs font-semibold text-slate-500">Period Expense</p><p id="kpi-expense" class="text-base sm:text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-1 tabular-nums break-words">0 Ks</p></div>
-              <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm"><p class="text-xs font-semibold text-slate-500">Net Savings</p><p id="kpi-net" class="text-base sm:text-xl font-extrabold mt-1 tabular-nums break-words">0 Ks</p></div>
-              <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm"><p class="text-xs font-semibold text-slate-500">Savings Rate</p><p id="kpi-rate" class="text-base sm:text-xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1 tabular-nums break-words">0%</p></div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-                <h3 class="text-base font-bold">Expenses by Category</h3>
-                <div class="relative h-56 w-full"><canvas id="chart-expense-category"></canvas><div id="empty-expense-chart" class="hidden absolute inset-0 flex items-center justify-center text-slate-400 text-sm">No expenses recorded</div></div>
-                <div id="category-breakdown-list" class="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 max-h-52 overflow-y-auto pr-1"></div>
-              </div>
-              <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-                <h3 class="text-base font-bold">Income vs Expense (6-Month Trend)</h3>
-                <div class="relative h-72 w-full"><canvas id="chart-income-expense"></canvas></div>
-              </div>
-              <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-                <h3 id="analytics-wallets-chart-title" class="text-base font-bold">Live Wallet Balances</h3>
-                <div class="relative h-64 w-full"><canvas id="chart-wallet-distribution"></canvas></div>
-              </div>
-              <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-                <h3 class="text-base font-bold">Owner Breakdown</h3>
-                <div class="relative h-52 w-full"><canvas id="chart-person-breakdown"></canvas></div>
-                <div id="person-comparison-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Shop Analytics Panel (PER-SHOP SELECTOR) -->
-          <div id="analytics-panel-shop" class="hidden space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div><h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Shop Analytics</h2><p class="text-xs sm:text-sm text-slate-500">Filter by individual shop or view all shops together</p></div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <select id="sa-shop-select" class="px-3 py-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-bold shadow-sm"></select>
-                <div class="flex items-center gap-1 bg-white dark:bg-slate-900 p-1 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                  <button id="sa-prev-month" type="button" aria-label="Previous month" class="px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-bold">‹</button>
-                  <select id="sa-month-select" class="bg-transparent text-xs sm:text-sm font-bold px-1 py-1 focus:outline-none"></select>
-                  <button id="sa-next-month" type="button" aria-label="Next month" class="px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-bold">›</button>
-                </div>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm"><p class="text-xs font-semibold text-slate-500">Period Sales</p><p id="sa-kpi-sales" class="text-base sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums break-words">0 Ks</p></div>
-              <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm"><p class="text-xs font-semibold text-slate-500">Period Capital</p><p id="sa-kpi-capital" class="text-base sm:text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-1 tabular-nums break-words">0 Ks</p></div>
-              <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm"><p class="text-xs font-semibold text-slate-500">Period Net</p><p id="sa-kpi-net" class="text-base sm:text-xl font-extrabold mt-1 tabular-nums break-words">0 Ks</p></div>
-              <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm"><p class="text-xs font-semibold text-slate-500">Avg. Order Value</p><p id="sa-kpi-avg" class="text-base sm:text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-1 tabular-nums break-words">0 Ks</p></div>
-            </div>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3 lg:col-span-2">
-                <div><h3 id="sa-trend-title" class="text-base font-bold">Daily Sales &amp; Capital Trend</h3><p id="sa-trend-sub" class="text-xs text-slate-400">Daily breakdown for selected month</p></div>
-                <div class="relative h-64 w-full"><canvas id="sa-chart-trend"></canvas><div id="sa-empty-trend" class="hidden absolute inset-0 flex items-center justify-center text-xs text-slate-400">No shop activity in this period</div></div>
-              </div>
-              <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-                <div><h3 class="text-base font-bold">Sales vs Capital by Shop</h3><p class="text-xs text-slate-400">Performance across your shops</p></div>
-                <div class="relative h-56 w-full"><canvas id="sa-chart-cats"></canvas><div id="sa-empty-cats" class="hidden absolute inset-0 flex items-center justify-center text-xs text-slate-400">No shop data</div></div>
-                <div id="sa-cats-list" class="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800"></div>
-              </div>
-              <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-                <div><h3 class="text-base font-bold">Capital &amp; Cost Breakdown</h3><p class="text-xs text-slate-400">Stock, packaging, delivery, ads &amp; other costs</p></div>
-                <div class="relative h-56 w-full"><canvas id="sa-chart-costs"></canvas><div id="sa-empty-costs" class="hidden absolute inset-0 flex items-center justify-center text-xs text-slate-400">No capital/cost entries</div></div>
-                <div id="sa-costs-list" class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800"></div>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
-    </main>
-
-    <!-- MOBILE BOTTOM NAV: Overview | Shop | (+) | Analytics | History -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-2 pb-2 pt-1.5">
-      <div class="grid grid-cols-5 items-center max-w-md mx-auto">
-        <button data-nav="overview" type="button" class="nav-btn-mobile flex flex-col items-center py-1.5 gap-1 rounded-xl text-[11px] font-semibold"><span data-ico="grid"></span><span>Overview</span></button>
-        <button data-nav="shop" type="button" class="nav-btn-mobile flex flex-col items-center py-1.5 gap-1 rounded-xl text-[11px] font-semibold"><span data-ico="shop"></span><span>Shop</span></button>
-        <div class="flex justify-center -mt-7"><button id="mobile-fab-add" type="button" aria-label="Add entry" class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-sky-500 text-white shadow-xl shadow-indigo-600/35 flex items-center justify-center active:scale-90 transition-transform ring-4 ring-white dark:ring-slate-900" data-ico="plus"></button></div>
-        <button data-nav="analytics" type="button" class="nav-btn-mobile flex flex-col items-center py-1.5 gap-1 rounded-xl text-[11px] font-semibold"><span data-ico="chart"></span><span>Analytics</span></button>
-        <button data-nav="history" type="button" class="nav-btn-mobile flex flex-col items-center py-1.5 gap-1 rounded-xl text-[11px] font-semibold"><span data-ico="list"></span><span>History</span></button>
-      </div>
-    </nav>
-  </div>
-
-  <!-- MODAL 1: MONEY TRANSACTION ENTRY / EDIT -->
-  <div id="tx-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
-        <h3 id="tx-modal-title" class="text-lg font-extrabold">New Transaction</h3>
-        <button id="tx-modal-close" type="button" aria-label="Close" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white">✕</button>
-      </div>
-      <form id="tx-form" class="p-5 space-y-5 overflow-y-auto flex-1">
-        <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800/90">
-          <button type="button" data-tx-type="expense" class="tx-type-tab py-2.5 rounded-xl text-sm font-bold">Expense</button>
-          <button type="button" data-tx-type="income" class="tx-type-tab py-2.5 rounded-xl text-sm font-bold">Income</button>
-          <button type="button" data-tx-type="transfer" class="tx-type-tab py-2.5 rounded-xl text-sm font-bold">Transfer</button>
+    <!-- VIEW 3: SONG EDITOR -->
+    <section id="viewEditor" class="view hidden">
+      <form id="songForm" class="editor-form">
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Song Title *</span>
+            <input id="edTitle" type="text" required placeholder="e.g. Hotel California">
+          </label>
+          <label class="field">
+            <span>Artist</span>
+            <input id="edArtist" type="text" placeholder="e.g. Eagles">
+          </label>
         </div>
-        <div class="space-y-2">
-          <label for="tx-amount" class="text-xs font-bold uppercase tracking-wider text-slate-500">Amount</label>
-          <div class="relative flex items-center">
-            <input id="tx-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0" required class="w-full text-3xl font-extrabold tabular-nums px-4 py-3.5 pr-16 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <span id="tx-currency-badge" class="absolute right-4 text-sm font-bold text-slate-400">Ks</span>
+
+        <div class="form-grid-3">
+          <label class="field">
+            <span>Key</span>
+            <select id="edKey">
+              <option value="C">C</option><option value="C#">C# / Db</option>
+              <option value="D">D</option><option value="Eb">Eb</option>
+              <option value="E">E</option><option value="F">F</option>
+              <option value="F#">F# / Gb</option><option value="G" selected>G</option>
+              <option value="Ab">Ab</option><option value="A">A</option>
+              <option value="Bb">Bb</option><option value="B">B</option>
+              <option value="Am">Am</option><option value="Bbm">Bbm</option>
+              <option value="Bm">Bm</option><option value="Cm">Cm</option>
+              <option value="C#m">C#m</option><option value="Dm">Dm</option>
+              <option value="Ebm">Ebm</option><option value="Em">Em</option>
+              <option value="Fm">Fm</option><option value="F#m">F#m</option>
+              <option value="Gm">Gm</option><option value="G#m">G#m</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Capo</span>
+            <input id="edCapo" type="number" min="0" max="11" value="0">
+          </label>
+          <label class="field">
+            <span>BPM</span>
+            <input id="edBpm" type="number" min="30" max="300" placeholder="e.g. 92">
+          </label>
+        </div>
+
+        <div class="form-grid-3">
+          <label class="field">
+            <span>Tuning</span>
+            <input id="edTuning" type="text" value="Standard" placeholder="Standard / Drop D">
+          </label>
+          <label class="field">
+            <span>Strumming</span>
+            <input id="edStrumming" type="text" placeholder="D - DU - UDU">
+          </label>
+          <label class="field">
+            <span>Tags (comma separated)</span>
+            <input id="edTags" type="text" placeholder="Acoustic, Burmese, Ballad">
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Personal Notes</span>
+          <input id="edNotes" type="text" placeholder="e.g. Fingerpick verse 1, palm mute bridge">
+        </label>
+
+        <div class="editor-toolbar">
+          <div class="editor-toolbar-top">
+            <span class="tool-label">Lyrics & Chords (ChordPro: <code>[G]Lyrics</code>)</span>
+            <div class="editor-toolbar-btns">
+              <button type="button" id="btnOpenPaste" class="btn btn-ghost btn-xs">Paste & Convert</button>
+              <button type="button" id="btnTogglePreview" class="btn btn-ghost btn-xs">Preview</button>
+            </div>
           </div>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" data-quick-amt="1000" class="quick-amt-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">+1,000</button>
-            <button type="button" data-quick-amt="5000" class="quick-amt-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">+5,000</button>
-            <button type="button" data-quick-amt="10000" class="quick-amt-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">+10,000</button>
-            <button type="button" data-quick-amt="50000" class="quick-amt-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">+50,000</button>
-            <button type="button" data-quick-amt="100000" class="quick-amt-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">+100,000</button>
+          <div id="quickChordChips" class="quick-chips"></div>
+        </div>
+
+        <textarea id="edContent" class="editor-textarea" rows="14" placeholder="{Verse 1}&#10;[G]Write lyrics with [Em]chords in brackets&#10;[C]Aligned above [D]every syllable"></textarea>
+        <div id="edPreview" class="song-body editor-preview hidden"></div>
+
+        <div class="editor-footer">
+          <button type="button" id="btnDeleteSong" class="btn btn-danger hidden">Delete</button>
+          <div class="editor-footer-right">
+            <button type="button" id="btnCancelEdit" class="btn btn-ghost">Cancel</button>
+            <button type="submit" id="btnSaveSong" class="btn btn-primary">Save Song</button>
           </div>
-        </div>
-        <div id="tx-single-wallet-wrap" class="space-y-2"><label id="tx-wallet-label" class="text-xs font-bold uppercase tracking-wider text-slate-500">Select Wallet</label><div id="tx-wallet-pills" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div></div>
-        <div id="tx-transfer-wallets-wrap" class="hidden space-y-3">
-          <div class="space-y-1.5"><label class="text-xs font-bold uppercase tracking-wider text-slate-500">From Wallet</label><div id="tx-from-wallet-pills" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div></div>
-          <div class="flex justify-center"><button id="tx-swap-wallets-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">⇅ Swap Wallets</button></div>
-          <div class="space-y-1.5"><label class="text-xs font-bold uppercase tracking-wider text-slate-500">To Wallet</label><div id="tx-to-wallet-pills" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div></div>
-        </div>
-        <div id="tx-category-wrap" class="space-y-2">
-          <div class="flex items-center justify-between"><label class="text-xs font-bold uppercase tracking-wider text-slate-500">Category</label><button id="toggle-add-custom-cat" type="button" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">+ Custom</button></div>
-          <div id="custom-cat-inline" class="hidden flex items-center gap-2 pb-1"><input id="custom-cat-input" type="text" placeholder="New category name..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /><button id="save-custom-cat-btn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Add</button></div>
-          <div id="tx-category-grid" class="grid grid-cols-3 gap-2 max-h-44 overflow-y-auto pr-0.5"></div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="space-y-1.5"><label for="tx-date" class="text-xs font-bold uppercase tracking-wider text-slate-500">Date</label><input id="tx-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm font-medium" /></div>
-          <div class="space-y-1.5"><label class="text-xs font-bold uppercase tracking-wider text-slate-500">Owner / Logged By</label><div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800"><button type="button" data-tx-person="person1" class="tx-person-toggle py-2 px-1.5 rounded-lg text-xs font-bold truncate">P1</button><button type="button" data-tx-person="person2" class="tx-person-toggle py-2 px-1.5 rounded-lg text-xs font-bold truncate">P2</button><button type="button" data-tx-person="shared" class="tx-person-toggle py-2 px-1.5 rounded-lg text-xs font-bold truncate">Shared</button></div></div>
-        </div>
-        <div class="space-y-1.5"><label for="tx-note" class="text-xs font-bold uppercase tracking-wider text-slate-500">Note (Optional)</label><input id="tx-note" type="text" placeholder="e.g. Lunch, bill, transfer note..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm" /></div>
-        <div id="tx-save-template-wrap" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70"><label for="tx-save-as-template" class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer"><input id="tx-save-as-template" type="checkbox" class="w-4 h-4 rounded text-indigo-600" /><span>Also save as 1-tap Quick Template</span></label></div>
-        <div id="tx-form-error" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold"></div>
-        <div class="pt-1 flex items-center gap-2.5">
-          <button id="tx-delete-in-modal-btn" type="button" class="hidden px-4 py-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 font-bold text-sm">Delete</button>
-          <button id="tx-submit-btn" type="submit" class="flex-1 py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/25">Save Entry</button>
         </div>
       </form>
-    </div>
-  </div>
+    </section>
+  </main>
 
-  <!-- MODAL 2: SHOP SALE / CAPITAL ENTRY -->
-  <div id="shop-tx-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
-        <h3 id="stx-modal-title" class="text-lg font-extrabold">Record Shop Sale</h3>
-        <button id="stx-modal-close" type="button" aria-label="Close" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white">✕</button>
+  <!-- MODAL 1: CHORD DIAGRAM -->
+  <div id="modalChord" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="chordModalTitle">G</h3>
+        <button id="btnCloseChordModal" class="icon-btn" aria-label="Close">✕</button>
       </div>
-      <form id="stx-form" class="p-5 space-y-5 overflow-y-auto flex-1">
-        <div id="stx-mode-tabs" class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800/90">
-          <button type="button" data-stx-mode="sale" class="stx-mode-btn py-2.5 rounded-xl text-sm font-bold">🛍️ Shop Sale</button>
-          <button type="button" data-stx-mode="capital" class="stx-mode-btn py-2.5 rounded-xl text-sm font-bold">📦 Capital / Cost</button>
-        </div>
-        <div class="space-y-2"><label class="text-xs font-bold uppercase tracking-wider text-slate-500">Select Shop</label><div id="stx-category-pills" class="flex flex-wrap gap-2"></div></div>
-
-        <div id="stx-sale-fields" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="space-y-1"><label for="stx-customer" class="text-xs font-semibold text-slate-500">Customer Name (Optional)</label><input id="stx-customer" type="text" maxlength="40" placeholder="e.g. Ma Su" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
-            <div class="space-y-1"><label for="stx-customer-phone" class="text-xs font-semibold text-slate-500">Customer Phone (Optional)</label><input id="stx-customer-phone" type="text" maxlength="24" placeholder="09-..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
-          </div>
-          <div class="space-y-2">
-            <div class="flex items-center justify-between"><label class="text-xs font-bold uppercase tracking-wider text-slate-500">Items Sold</label><button id="stx-add-item-btn" type="button" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">+ Add Item</button></div>
-            <div id="stx-items-list" class="space-y-2"></div>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="space-y-1"><label for="stx-delivery" class="text-xs font-semibold text-slate-500">Delivery Fee</label><input id="stx-delivery" type="text" inputmode="decimal" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold tabular-nums" /></div>
-            <div class="space-y-1"><label for="stx-discount" class="text-xs font-semibold text-slate-500">Discount</label><input id="stx-discount" type="text" inputmode="decimal" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold tabular-nums" /></div>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/70 flex items-center justify-between"><span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Total</span><span id="stx-grand-total" class="text-xl font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums">0 Ks</span></div>
-          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 space-y-3">
-            <div id="stx-cod-paid-banner" class="hidden p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/70 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <p class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">✓ COD Already Received</p>
-                <p id="stx-cod-paid-meta" class="text-[11px] text-emerald-600/90 dark:text-emerald-400 truncate"></p>
-              </div>
-              <button id="stx-cod-undo-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold text-amber-700 dark:text-amber-300 shrink-0">Undo to Pending</button>
-            </div>
-            <div class="flex items-center justify-between gap-2 flex-wrap"><span class="text-xs font-bold uppercase tracking-wider text-slate-500">Payment (Paid / COD)</span><div class="flex gap-1.5"><button id="stx-btn-full-paid" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">Full Paid</button><button id="stx-btn-full-cod" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300">Full COD</button></div></div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div class="space-y-1"><label for="stx-paid-amount" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">Paid Now (To Wallet)</label><input id="stx-paid-amount" type="text" inputmode="decimal" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-extrabold tabular-nums" /></div>
-              <div class="space-y-1"><label id="stx-cod-label" for="stx-cod-amount" class="text-[11px] font-bold text-amber-700 dark:text-amber-400">COD Amount (Pending)</label><input id="stx-cod-amount" type="text" inputmode="decimal" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-extrabold tabular-nums" /></div>
-            </div>
-            <p id="stx-cod-help" class="text-[11px] text-slate-500">Paid amount enters your wallet immediately. COD stays pending until you tap Mark COD Paid.</p>
-          </div>
-          <label for="stx-open-receipt" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer"><input id="stx-open-receipt" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600" /><span>Open Customer Receipt immediately after saving</span></label>
-        </div>
-
-        <div id="stx-capital-fields" class="hidden space-y-4">
-          <div class="space-y-2"><label class="text-xs font-bold uppercase tracking-wider text-slate-500">Cost Type</label><div id="stx-cost-types" class="flex flex-wrap gap-1.5"></div></div>
-          <div class="space-y-1.5"><label for="stx-capital-amount" class="text-xs font-bold uppercase tracking-wider text-slate-500">Capital / Cost Amount</label><div class="relative flex items-center"><input id="stx-capital-amount" type="text" inputmode="decimal" placeholder="0" class="w-full text-2xl font-extrabold tabular-nums px-4 py-3 pr-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500" /><span id="stx-cap-currency" class="absolute right-4 text-sm font-bold text-slate-400">Ks</span></div></div>
-        </div>
-
-        <div class="space-y-2"><label id="stx-wallet-label" class="text-xs font-bold uppercase tracking-wider text-slate-500">Deposit Paid Amount Into Wallet</label><div id="stx-wallet-pills" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div></div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="space-y-1"><label for="stx-date" class="text-xs font-bold uppercase tracking-wider text-slate-500">Date</label><input id="stx-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium" /></div>
-          <div class="space-y-1"><label for="stx-note" class="text-xs font-bold uppercase tracking-wider text-slate-500">Note (Optional)</label><input id="stx-note" type="text" placeholder="e.g. Royal Express, bulk lot..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" /></div>
-        </div>
-        <div id="stx-error" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold"></div>
-        <div class="flex items-center gap-2.5 pt-1">
-          <button id="stx-delete-btn" type="button" class="hidden px-4 py-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 font-bold text-sm">Delete</button>
-          <button id="stx-submit-btn" type="submit" class="flex-1 py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg">Save Sale</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 3: MARK COD PAID -->
-  <div id="cod-pay-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between"><div><h3 class="text-lg font-extrabold">Mark COD Received</h3><p id="cod-pay-info" class="text-xs text-slate-500 mt-0.5"></p></div><button id="cod-pay-close" type="button" aria-label="Close" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white">✕</button></div>
-      <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/70 flex items-center justify-between"><span class="text-xs font-bold text-amber-800 dark:text-amber-300">COD Amount to Receive</span><span id="cod-pay-amount" class="text-lg font-extrabold text-amber-800 dark:text-amber-300 tabular-nums">0 Ks</span></div>
-      <div class="space-y-2"><label class="text-xs font-bold uppercase tracking-wider text-slate-500">Deposit Into Wallet</label><div id="cod-pay-wallet-pills" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div></div>
-      <div class="space-y-1"><label for="cod-pay-date" class="text-xs font-bold uppercase tracking-wider text-slate-500">Received Date</label><input id="cod-pay-date" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium" /></div>
-      <div class="grid grid-cols-2 gap-2.5 pt-1"><button id="cod-pay-cancel" type="button" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">Cancel</button><button id="cod-pay-confirm" type="button" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md">✓ Confirm Paid</button></div>
-    </div>
-  </div>
-
-  <!-- MODAL 4: CUSTOMER RECEIPT (STYLE A) -->
-  <div id="receipt-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/70 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 max-h-[94vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
-        <div class="min-w-0"><h3 class="text-base font-extrabold">Customer Receipt</h3><p class="text-[11px] text-slate-500 truncate">Save PNG image or copy text slip</p></div>
-        <div class="flex items-center gap-1.5 shrink-0"><button id="receipt-edit-sale-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">✎ Edit</button><button id="receipt-modal-close" type="button" aria-label="Close" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white">✕</button></div>
-      </div>
-      <div class="p-4 bg-slate-100 dark:bg-slate-950/80 overflow-y-auto flex-1 flex justify-center"><canvas id="receipt-canvas" class="w-full max-w-[360px] h-auto rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800 bg-white"></canvas></div>
-      <div class="p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2.5 shrink-0">
-        <div class="grid grid-cols-2 gap-2.5"><button id="receipt-share-btn" type="button" class="py-3 px-4 rounded-2xl bg-indigo-600 text-white font-bold text-xs sm:text-sm shadow-md">↗ Share PNG</button><button id="receipt-download-btn" type="button" class="py-3 px-4 rounded-2xl bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow-md">↓ Download PNG</button></div>
-        <button id="receipt-copy-text-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-xs sm:text-sm">📋 Copy Text Receipt (Messenger / Viber)</button>
+      <div id="chordSvgContainer" class="chord-svg-box"></div>
+      <div class="voicing-controls">
+        <button id="btnVoicingPrev" class="btn btn-ghost btn-sm">‹ Prev</button>
+        <span id="voicingCounter" class="voicing-counter">1 / 1</span>
+        <button id="btnVoicingNext" class="btn btn-ghost btn-sm">Next ›</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 5: MANAGE SHOPS -->
-  <div id="shop-settings-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
-        <div><h3 class="text-lg font-extrabold">Manage Shops</h3><p class="text-xs text-slate-500">Customize each shop's name, color, logo, footer &amp; capital</p></div>
-        <button id="shop-settings-close" type="button" aria-label="Close" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white">✕</button>
+  <!-- MODAL 2: PASTE & CONVERT -->
+  <div id="modalPaste" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Paste & Convert Sheet</h3>
+        <button id="btnClosePasteModal" class="icon-btn" aria-label="Close">✕</button>
       </div>
-      <form id="shop-settings-form" class="p-5 space-y-5 overflow-y-auto flex-1">
-        <div class="space-y-3">
-          <div class="flex items-start justify-between gap-2"><div><h4 class="text-sm font-bold">Shops</h4><p class="text-xs text-slate-500">Pick colors, upload logos, add costs &amp; set starting capital</p></div><button id="add-shop-btn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold shrink-0">+ Add Shop</button></div>
-          <input id="shop-logo-file-input" type="file" accept="image/*" class="hidden" />
-          <div id="shops-editor" class="space-y-3"></div>
-        </div>
-        <button id="shop-settings-save-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg">Save Shops</button>
-      </form>
+      <p class="modal-hint">Paste traditional chords-above-lyrics text below. It will convert automatically into inline <code>[Chord]</code> format.</p>
+      <textarea id="pasteRawInput" class="editor-textarea" rows="10" placeholder="G              Em&#10;Paste chord line above&#10;C              D&#10;And lyric line below"></textarea>
+      <div class="modal-actions">
+        <button id="btnCancelPaste" class="btn btn-ghost">Cancel</button>
+        <button id="btnApplyPaste" class="btn btn-primary">Convert & Insert</button>
+      </div>
     </div>
   </div>
 
-  <!-- MODAL 6A: DEDICATED MANAGE WALLETS -->
-  <div id="wallets-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
-        <div><h3 class="text-lg font-extrabold">Manage Wallets</h3><p class="text-xs text-slate-500">Add accounts, pick colors &amp; set opening balances</p></div>
-        <button id="wallets-modal-close" type="button" aria-label="Close" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white">✕</button>
+  <!-- MODAL 3: SHARE SONG -->
+  <div id="modalShare" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>Share Song</h3>
+        <button id="btnCloseShareModal" class="icon-btn" aria-label="Close">✕</button>
       </div>
-      <form id="wallets-form" class="p-5 space-y-5 overflow-y-auto flex-1">
-        <div class="space-y-3">
-          <div class="flex items-start justify-between gap-2"><div><h4 class="text-sm font-bold">Wallets &amp; Banks</h4><p class="text-xs text-slate-500">Customize icons, 18 colors &amp; opening balances</p></div><button id="add-wallet-btn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shrink-0">+ Add Wallet</button></div>
-          <div id="settings-wallets-list" class="space-y-2.5"></div>
+      <label class="toggle-row">
+        <span>Enable Public Read-Only Link</span>
+        <input id="shareToggle" type="checkbox">
+      </label>
+      <div id="shareLinkBox" class="share-link-box hidden">
+        <input id="shareUrlInput" type="text" readonly>
+        <div class="share-btns">
+          <button id="btnCopyShare" class="btn btn-primary btn-sm">Copy Link</button>
+          <button id="btnNativeShare" class="btn btn-ghost btn-sm hidden">Share…</button>
         </div>
-        <button id="wallets-save-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg">Save Wallets</button>
-      </form>
+      </div>
+      <p id="shareStatusHint" class="modal-hint">Anyone with the link can view, transpose, and auto-scroll this song without logging in.</p>
     </div>
   </div>
 
-  <!-- MODAL 6B: DEDICATED SETTINGS (PROFILE, PERSON TAG COLORS, INVITE, BACKUP) -->
-  <div id="settings-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
-        <div><h3 class="text-lg font-extrabold">Settings</h3><p id="settings-account-email" class="text-xs text-slate-500">Signed in</p></div>
-        <button id="settings-modal-close" type="button" aria-label="Close" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white">✕</button>
+  <!-- MODAL 4: SETTINGS & SYNC -->
+  <div id="modalSettings" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Settings</h3>
+        <button id="btnCloseSettings" class="icon-btn" aria-label="Close">✕</button>
       </div>
-      <form id="settings-form" class="p-5 space-y-6 overflow-y-auto flex-1">
-        <div class="space-y-3">
-          <h4 class="text-sm font-bold">Ledger Profile &amp; Currency</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="space-y-1"><label for="setting-ws-name" class="text-xs font-semibold text-slate-500">Ledger Name</label><input id="setting-ws-name" type="text" maxlength="32" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" /></div>
-            <div class="space-y-1"><label for="setting-currency" class="text-xs font-semibold text-slate-500">Currency Suffix</label><input id="setting-currency" type="text" maxlength="8" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" /></div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div class="space-y-1.5">
-              <label for="setting-person1" class="text-xs font-semibold text-slate-500">Person 1 Name &amp; Tag Color</label>
-              <input id="setting-person1" type="text" maxlength="24" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
-              <button id="setting-p1-color-btn" type="button" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-2"></button>
-            </div>
-            <div class="space-y-1.5">
-              <label for="setting-person2" class="text-xs font-semibold text-slate-500">Person 2 Name &amp; Tag Color</label>
-              <input id="setting-person2" type="text" maxlength="24" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold" />
-              <button id="setting-p2-color-btn" type="button" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-2"></button>
+
+      <div class="settings-section">
+        <h4>Cloud Sync</h4>
+        <div id="firebaseUnconfiguredNotice" class="notice-box hidden">
+          Running in local-only mode. Add your Firebase keys in <code>core.js</code> to enable Cloud Sync and Share Links.
+        </div>
+        <div id="authStatusBox" class="notice-box hidden"></div>
+
+        <div id="authSignedOut">
+          <div id="gisBtnContainer" class="gis-container"></div>
+          <div class="divider-text"><span>or Email & Password</span></div>
+          <div class="auth-form">
+            <input id="authEmail" type="email" placeholder="Email address">
+            <input id="authPassword" type="password" placeholder="Password (6+ chars)">
+            <div class="auth-btns">
+              <button id="btnEmailSignIn" class="btn btn-primary btn-sm">Sign In</button>
+              <button id="btnEmailSignUp" class="btn btn-ghost btn-sm">Create Account</button>
             </div>
           </div>
-          <div id="setting-person-color-picker" class="hidden p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2.5"></div>
         </div>
-        <div class="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-          <div class="flex items-center justify-between">
-            <div><h4 class="text-sm font-bold">Private Workspace &amp; Partner Invite</h4><p class="text-xs text-slate-500">Share both ID &amp; PIN with your partner</p></div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300"><span class="sync-dot w-2 h-2 rounded-full bg-emerald-500"></span><span class="sync-text">Synced</span></span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-[10px] font-bold uppercase text-slate-400">Workspace ID</p><p id="setting-ws-id-display" class="text-xs font-mono font-bold truncate">—</p></div><button id="copy-ws-id-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold shrink-0">Copy</button></div>
-            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2"><div class="min-w-0 flex-1"><label for="setting-join-pin" class="text-[10px] font-bold uppercase text-slate-400 block">Join PIN (4+ chars)</label><input id="setting-join-pin" type="text" minlength="4" maxlength="12" required class="w-full bg-transparent text-xs font-mono font-bold focus:outline-none" /></div><button id="copy-ws-pin-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold shrink-0">Copy</button></div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2"><select id="setting-ws-switcher" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold"></select><button id="open-ws-onboarding-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">+ New / Join</button></div>
-        </div>
-        <div class="space-y-2.5 pt-4 border-t border-slate-100 dark:border-slate-800">
-          <h4 class="text-sm font-bold">Backup &amp; Restore (JSON)</h4>
-          <div class="grid grid-cols-2 gap-2.5"><button id="backup-export-btn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">↓ Download Backup</button><button id="backup-import-btn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">↑ Restore Backup</button><input id="backup-import-file" type="file" accept=".json,application/json" class="hidden" /></div>
-        </div>
-        <div id="pwa-install-card" class="hidden pt-4 border-t border-slate-100 dark:border-slate-800"><button id="pwa-install-btn" type="button" class="w-full py-3 px-4 rounded-2xl bg-emerald-600 text-white font-bold text-sm shadow-md">Install Delights Flow App</button></div>
-        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2.5"><button id="settings-signout-btn" type="button" class="px-4 py-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 font-bold text-sm">Sign Out</button><button id="settings-save-btn" type="submit" class="flex-1 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg">Save Settings</button></div>
-        <p class="text-center text-[11px] font-semibold text-slate-400 pt-1">Delights Flow · <span id="settings-app-version">v1.0.0</span></p>
-      </form>
-    </div>
-  </div>
 
-  <!-- MODAL 7: QUICK TEMPLATES -->
-  <div id="templates-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0"><h3 class="text-lg font-extrabold">Quick Templates</h3><button id="templates-modal-close" type="button" aria-label="Close" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white">✕</button></div>
-      <div class="p-5 space-y-5 overflow-y-auto flex-1">
-        <form id="template-form" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
-          <input type="hidden" id="tpl-edit-id" value="" />
-          <div class="flex items-center justify-between"><h4 id="tpl-form-heading" class="text-xs font-extrabold uppercase text-indigo-600 dark:text-indigo-400">Add Template</h4><button id="tpl-cancel-edit-btn" type="button" class="hidden text-xs font-semibold text-slate-500">Cancel</button></div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><input id="tpl-title" type="text" maxlength="28" required placeholder="Name (e.g. Coffee)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold" /><input id="tpl-amount" type="text" inputmode="decimal" required placeholder="Amount" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold tabular-nums" /></div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            <select id="tpl-type" class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold"><option value="expense">Expense</option><option value="income">Income</option><option value="transfer">Transfer</option></select>
-            <select id="tpl-wallet" class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold"></select>
-            <select id="tpl-to-wallet" class="hidden w-full px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold"></select>
-            <select id="tpl-category" class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold"></select>
+        <div id="authSignedIn" class="hidden">
+          <div class="user-card">
+            <div>
+              <div id="userEmailDisplay" class="user-email"></div>
+              <div class="user-sub">Cloud sync active (offline-ready)</div>
+            </div>
+            <button id="btnSignOut" class="btn btn-ghost btn-sm">Sign Out</button>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <select id="tpl-person" class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold"><option value="person1">Person 1</option><option value="person2">Person 2</option><option value="shared">Shared</option></select>
-            <input id="tpl-note" type="text" maxlength="60" placeholder="Optional note..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
-          </div>
-          <button id="tpl-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold">Save Template</button>
-        </form>
-        <div id="templates-modal-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h4>Performance</h4>
+        <label class="toggle-row">
+          <span>Show Chords Strip by default</span>
+          <input id="prefShowChordsBar" type="checkbox" checked>
+        </label>
+        <label class="toggle-row">
+          <span>3-second auto-scroll countdown</span>
+          <input id="prefCountdown" type="checkbox" checked>
+        </label>
+      </div>
+
+      <div class="settings-section">
+        <h4>Backup & Data</h4>
+        <div class="backup-btns">
+          <button id="btnExportJson" class="btn btn-ghost btn-sm">Export JSON</button>
+          <button id="btnRestoreJson" class="btn btn-ghost btn-sm">Restore Backup</button>
+          <input id="restoreFileInput" type="file" accept=".json" class="hidden">
+        </div>
+      </div>
+
+      <div class="settings-footer">
+        Delights Chords <span id="appVersionText"></span>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 8: CONFIRM (HIGHER Z-INDEX SO IT STACKS ABOVE OTHER MODALS) -->
-  <div id="confirm-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-[52] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-      <h3 id="confirm-modal-title" class="text-lg font-extrabold">Confirm Action</h3>
-      <p id="confirm-modal-desc" class="text-sm text-slate-500 dark:text-slate-400"></p>
-      <div class="grid grid-cols-2 gap-2.5 pt-2"><button id="confirm-cancel-btn" type="button" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">Cancel</button><button id="confirm-ok-btn" type="button" class="py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm">Confirm</button></div>
-    </div>
-  </div>
-
-  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-80 z-[60] flex flex-col gap-2 pointer-events-none"></div>
-
-  <script type="module">
-    /**
-     * Checks whether the current document has a hierarchical HTTP(S)/app base URL
-     * capable of resolving sibling ES module files (./core.js, ./money.js, ./shop.js).
-     * Isolated previews (about:srcdoc, blob:, data:) and file:// cannot resolve relative imports.
-     */
-    function canResolveRelativeModules() {
-      const allowedProtocols = ['http:', 'https:', 'capacitor:'];
-      if (!allowedProtocols.includes(location.protocol)) return false;
-      try {
-        const resolved = new URL('./core.js', document.baseURI);
-        return allowedProtocols.includes(resolved.protocol);
-      } catch {
-        return false;
-      }
-    }
-
-    async function startApp() {
-      if (!canResolveRelativeModules()) {
-        window.__dfBooted = true;
-        window.__dfSetLoadStatus(
-          'Multi-file preview requires a web server.',
-          'This isolated preview cannot load sibling ES modules (core.js, money.js, shop.js). Open via GitHub Pages or a local HTTP server to run the full app.',
-          true
-        );
-        return;
-      }
-
-      let core, money;
-      try {
-        const coreUrl = new URL('./core.js', document.baseURI).href;
-        const moneyUrl = new URL('./money.js', document.baseURI).href;
-        [core, money] = await Promise.all([import(coreUrl), import(moneyUrl)]);
-      } catch (err) {
-        window.__dfBooted = true;
-        window.__dfSetLoadStatus(
-          'Could not load app modules.',
-          err?.message || 'Check that core.js and money.js are deployed alongside index.html, then tap Retry.',
-          true
-        );
-        return;
-      }
-
-      const {
-        UI_ICONS, state, $, isActiveUser,
-        showScreen, applyTheme, applyPrivacy, updateSyncUI, loadSnap,
-        switchView, scheduleRender, registerHooks, bindCoreEvents,
-        startFirebaseBackground, setupBackGuard, setupServiceWorkerUpdates, toast
-      } = core;
-
-      const {
-        renderOverview, renderMoneyHistory, renderMoneyAnalytics,
-        openTxModal, bindMoneyEvents
-      } = money;
-
-      let shopMod = null, shopPromise = null, pendingDeepLinkTxId = '';
-
-      async function ensureShopLoaded() {
-        if (shopMod) return shopMod;
-        if (!shopPromise) {
-          const shopUrl = new URL('./shop.js', document.baseURI).href;
-          shopPromise = import(shopUrl).then((m) => {
-            shopMod = m;
-            m.initShopModule();
-            return m;
-          }).catch((err) => {
-            shopPromise = null;
-            const isMismatch = err instanceof SyntaxError || /export|module/i.test(String(err?.message || ''));
-            toast(
-              isMismatch ? 'App updated in background — reload to open Shop.' : 'Could not load Shop module.',
-              isMismatch ? 'info' : 'error',
-              { label: 'Reload', sticky: isMismatch, onClick: () => location.reload() }
-            );
-            throw err;
-          });
-        }
-        return shopPromise;
-      }
-
-      function syncSubTabs() {
-        const hShop = state.historySub === 'shop';
-        $('history-sub-money').className = !hShop
-          ? 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
-          : 'flex-1 py-2 px-3 rounded-xl text-xs font-bold text-slate-500';
-        $('history-sub-shop').className = hShop
-          ? 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-sm'
-          : 'flex-1 py-2 px-3 rounded-xl text-xs font-bold text-slate-500';
-        $('history-panel-money').classList.toggle('hidden', hShop);
-        $('history-panel-shop').classList.toggle('hidden', !hShop);
-
-        const aShop = state.analyticsSub === 'shop';
-        $('analytics-sub-money').className = !aShop
-          ? 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
-          : 'flex-1 py-2 px-3 rounded-xl text-xs font-bold text-slate-500';
-        $('analytics-sub-shop').className = aShop
-          ? 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-sm'
-          : 'flex-1 py-2 px-3 rounded-xl text-xs font-bold text-slate-500';
-        $('analytics-panel-money').classList.toggle('hidden', aShop);
-        $('analytics-panel-shop').classList.toggle('hidden', !aShop);
-      }
-
-      async function checkPendingDeepLink() {
-        if (!pendingDeepLinkTxId) return;
-        const tx = state.transactions.find((t) => t.id === pendingDeepLinkTxId);
-        if (!tx) return;
-        pendingDeepLinkTxId = '';
-        try { history.replaceState(history.state || { dfBase: true }, '', location.pathname); } catch {}
-        if (tx.scope === 'shop') {
-          try {
-            const m = await ensureShopLoaded();
-            m.openShopEntry(tx);
-          } catch {}
-        } else {
-          openTxModal(tx);
-        }
-      }
-
-      function onRender() {
-        syncSubTabs();
-        if (state.currentView === 'overview') renderOverview();
-        else if (state.currentView === 'shop') shopMod?.renderShopHome();
-        else if (state.currentView === 'history') {
-          if (state.historySub === 'shop') shopMod?.renderShopHistory();
-          else renderMoneyHistory();
-        } else if (state.currentView === 'analytics') {
-          if (state.analyticsSub === 'shop') shopMod?.renderShopAnalytics();
-          else renderMoneyAnalytics();
-        }
-        checkPendingDeepLink();
-      }
-
-      function bindShellEvents() {
-        $('history-sub-money').onclick = () => { state.historySub = 'money'; scheduleRender(); };
-        $('history-sub-shop').onclick = async () => {
-          state.historySub = 'shop';
-          try { await ensureShopLoaded(); } catch {}
-          scheduleRender();
-        };
-        $('analytics-sub-money').onclick = () => { state.analyticsSub = 'money'; scheduleRender(); };
-        $('analytics-sub-shop').onclick = async () => {
-          state.analyticsSub = 'shop';
-          try { await ensureShopLoaded(); } catch {}
-          scheduleRender();
-        };
-
-        $('desktop-shop-sale-btn').onclick = async () => {
-          try {
-            const m = await ensureShopLoaded();
-            m.openShopTxModal('sale');
-          } catch {}
-        };
-
-        $('mobile-fab-add').onclick = async () => {
-          const isShopContext =
-            state.currentView === 'shop' ||
-            (state.currentView === 'history' && state.historySub === 'shop') ||
-            (state.currentView === 'analytics' && state.analyticsSub === 'shop');
-          if (isShopContext) {
-            try {
-              const m = await ensureShopLoaded();
-              m.openShopTxModal('sale');
-            } catch {}
-          } else {
-            openTxModal(null);
-          }
-        };
-      }
-
-      function bootstrap() {
-        window.__dfBooted = true;
-        document.querySelectorAll('[data-ico]').forEach((el) => { el.innerHTML = UI_ICONS[el.dataset.ico] || ''; });
-
-        let initialView = 'overview';
-        try {
-          const params = new URLSearchParams(location.search);
-          pendingDeepLinkTxId = params.get('tx') || '';
-          if (location.hash.startsWith('#shop') || params.get('view') === 'shop' || pendingDeepLinkTxId) initialView = 'shop';
-        } catch {}
-
-        let uid = '', ws = '';
-        try {
-          if (localStorage.getItem('df_privacy') === '1') state.privacyMode = true;
-          const sp = localStorage.getItem('df_active_person') || '';
-          if (isActiveUser(sp)) state.activePerson = sp;
-          uid = localStorage.getItem('df_last_uid') || '';
-          ws = localStorage.getItem('df_active_ws') || '';
-        } catch {}
-
-        registerHooks({ onRender, ensureShopLoaded });
-        setupServiceWorkerUpdates();
-        setupBackGuard();
-        applyTheme();
-        applyPrivacy();
-        bindCoreEvents();
-        bindMoneyEvents({
-          onOpenShopTx: async (tx) => {
-            try {
-              const m = await ensureShopLoaded();
-              m.openShopEntry(tx);
-            } catch {}
-          }
-        });
-        bindShellEvents();
-        switchView(initialView, { fromInit: true });
-
-        if (uid && ws) {
-          loadSnap(ws);
-          state.workspaceId = ws;
-          showScreen('app');
-          updateSyncUI('connecting');
-          scheduleRender();
-        } else if (!uid) {
-          showScreen('auth');
-        }
-
-        requestAnimationFrame(() => setTimeout(startFirebaseBackground, 0));
-
-        const warmShop = () => { if (!shopMod && !shopPromise) ensureShopLoaded().catch(() => {}); };
-        if ('requestIdleCallback' in window) requestIdleCallback(warmShop, { timeout: 2500 });
-        else setTimeout(warmShop, 1800);
-      }
-
-      bootstrap();
-    }
-
-    document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', startApp) : startApp();
-  </script>
+  <script type="module" src="./core.js"></script>
 </body>
 </html>
