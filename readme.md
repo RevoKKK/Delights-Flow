@@ -6,7 +6,6 @@
 
 <p align="center">
   <strong>Private Real-Time Money Tracker, Multi-Shop Manager &amp; Customer Receipt Generator</strong><br />
-  Version <code>v1.0.1</code>
 </p>
 
 <p align="center">
