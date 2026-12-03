@@ -11,13 +11,13 @@ import {
   patchWs, saveTx, batchSaveTxs, delTx
 } from './core.js';
 
+const HISTORY_PAGE_SIZE = 50;
 let shopTxHandler = null;
 let chartErrNotified = false;
 let isRestoringBackup = false;
+const runningTemplates = new Set();
 
 // --- PERIOD & WALLET-ACCURATE CASHFLOW HELPERS ---
-// Counts upfront paid on order date/wallet and COD paid on codPaidDate/codWallet.
-// Works for both YYYY-MM months and YYYY-MM-DD exact dates (via startsWith).
 function incomeInPeriod(t, periodKey, walletFilter = 'all') {
   if (t.type !== 'income') return 0;
   const sp = getShopSplit(t);
@@ -54,7 +54,6 @@ function getFiltered(overrideMonth = null) {
 
     const sp = getShopSplit(t);
     if (sp) {
-      // Evaluate date + wallet together so cross-month/split-wallet COD only matches relevant slices
       const upfrontMatch = (month === 'all' || t.date?.startsWith(month)) && (wallet === 'all' || t.wallet === wallet) && (sp.paid > 0 || sp.codPending);
       const codMatch = sp.codPaid && (month === 'all' || (t.codPaidDate || t.date || '').startsWith(month)) && (wallet === 'all' || sp.codWallet === wallet);
       if (!upfrontMatch && !codMatch) return false;
@@ -80,7 +79,6 @@ function getFiltered(overrideMonth = null) {
 }
 
 // --- SHARED TRANSACTION ROW ---
-// Accepts optional filter context { periodKey, walletFilter } so split COD rows display the exact slice matching the active view.
 function rowHTML(t, showDate = false, ctx = null) {
   const id = esc(t.id), isTr = t.type === 'transfer', isInc = t.type === 'income', isShop = t.scope === 'shop', sp = getShopSplit(t);
   const sub = [t.customerName, t.note].filter(Boolean).join(' · ');
@@ -133,24 +131,35 @@ function rowHTML(t, showDate = false, ctx = null) {
   </div>`;
 }
 
-function bindRows(el) {
-  el.querySelectorAll('[data-edit-tx]').forEach((n) => n.addEventListener('click', () => {
-    const tx = state.transactions.find((t) => t.id === n.dataset.editTx);
-    if (!tx) return;
-    if (tx.scope === 'shop') { shopTxHandler?.(tx); return; }
-    openTxModal(tx);
-  }));
-  el.querySelectorAll('[data-del-tx]').forEach((n) => n.addEventListener('click', (e) => {
+// Delegated row actions (bound once per list container)
+function handleTxListClick(e) {
+  const loadMoreBtn = e.target.closest('[data-load-more-history]');
+  if (loadMoreBtn) {
+    state.historyLimit = (state.historyLimit || HISTORY_PAGE_SIZE) + HISTORY_PAGE_SIZE;
+    renderMoneyHistory();
+    return;
+  }
+  const delBtn = e.target.closest('[data-del-tx]');
+  if (delBtn) {
     e.stopPropagation();
+    const txId = delBtn.dataset.delTx;
     openConfirm('Delete Transaction?', 'Wallet balances will update automatically.', async () => {
       try {
-        await delTx(n.dataset.delTx);
+        await delTx(txId);
         toast('Transaction deleted', 'success');
       } catch {
         toast('Could not delete transaction', 'error');
       }
     }, 'Delete');
-  }));
+    return;
+  }
+  const editEl = e.target.closest('[data-edit-tx]');
+  if (editEl) {
+    const tx = state.transactions.find((t) => t.id === editEl.dataset.editTx);
+    if (!tx) return;
+    if (tx.scope === 'shop') { shopTxHandler?.(tx); return; }
+    openTxModal(tx);
+  }
 }
 
 // --- VIEW 1: OVERVIEW ---
@@ -179,6 +188,7 @@ export function renderOverview() {
   }).join('');
   wg.querySelectorAll('[data-wc]').forEach((b) => b.addEventListener('click', () => {
     state.walletFilterActive = true;
+    state.historyLimit = HISTORY_PAGE_SIZE;
     state.filters.search = '';
     state.filters.wallet = b.dataset.wc;
     state.filters.month = 'all';
@@ -186,7 +196,7 @@ export function renderOverview() {
     switchView('history', { keepWalletFilter: true, historySub: 'money' });
   }));
 
-  // Quick Templates (validates active wallets before 1-tap logging)
+  // Quick Templates (double-tap safe + validates active wallets before 1-tap logging)
   const tg = $('quick-templates-grid'), tpls = state.workspace.quickTemplates || [];
   const activeWalletIds = new Set(ws.map((w) => w.id));
   if (!tpls.length) {
@@ -198,16 +208,19 @@ export function renderOverview() {
       const missingW = tpl.type === 'transfer'
         ? (!activeWalletIds.has(tpl.fromWallet) || !activeWalletIds.has(tpl.toWallet))
         : !activeWalletIds.has(tpl.wallet);
+      const busy = runningTemplates.has(tpl.id);
       const cls = tpl.type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : tpl.type === 'transfer' ? 'text-sky-600' : 'text-rose-600 dark:text-rose-400';
       const pc = getPersonColor(tpl.loggedBy);
-      return `<button type="button" data-rtpl="${esc(tpl.id)}" class="text-left p-3.5 rounded-2xl bg-white dark:bg-slate-900 border ${missingW ? 'border-amber-300 dark:border-amber-700' : 'border-slate-200/80 dark:border-slate-800'} hover:border-indigo-400 shadow-sm active:scale-[0.97] flex flex-col justify-between gap-2">
+      return `<button type="button" data-rtpl="${esc(tpl.id)}" ${busy ? 'disabled' : ''} class="text-left p-3.5 rounded-2xl bg-white dark:bg-slate-900 border ${missingW ? 'border-amber-300 dark:border-amber-700' : 'border-slate-200/80 dark:border-slate-800'} hover:border-indigo-400 shadow-sm active:scale-[0.97] flex flex-col justify-between gap-2 ${busy ? 'opacity-60 pointer-events-none' : ''}">
         <div class="flex items-center justify-between gap-1.5 w-full"><span class="text-base leading-none">${catIcon(tpl.type, tpl.category)}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full truncate max-w-[85px]" style="background:${pc.hex}20;color:${pc.hex}">${esc(personName(tpl.loggedBy))}</span></div>
-        <div class="min-w-0"><p class="text-xs sm:text-sm font-bold truncate">${esc(tpl.title)}</p><p class="text-[11px] ${missingW ? 'text-amber-600 dark:text-amber-400 font-semibold' : 'text-slate-400'} truncate">${missingW ? '⚠ Update wallet' : esc(wt)}</p></div>
+        <div class="min-w-0"><p class="text-xs sm:text-sm font-bold truncate">${esc(tpl.title)}</p><p class="text-[11px] ${missingW ? 'text-amber-600 dark:text-amber-400 font-semibold' : 'text-slate-400'} truncate">${busy ? 'Saving...' : missingW ? '⚠ Update wallet' : esc(wt)}</p></div>
         <div class="text-xs sm:text-sm font-extrabold tabular-nums ${cls} truncate">${tpl.type === 'income' ? '+' : tpl.type === 'transfer' ? '' : '-'}${fmtMoney(tpl.amount)}</div>
       </button>`;
     }).join('');
     tg.querySelectorAll('[data-rtpl]').forEach((b) => b.addEventListener('click', async () => {
-      const tpl = tpls.find((t) => t.id === b.dataset.rtpl); if (!tpl) return;
+      const tplId = b.dataset.rtpl;
+      if (runningTemplates.has(tplId)) return;
+      const tpl = tpls.find((t) => t.id === tplId); if (!tpl) return;
       const isTr = tpl.type === 'transfer';
       const missingW = isTr
         ? (!activeWalletIds.has(tpl.fromWallet) || !activeWalletIds.has(tpl.toWallet))
@@ -217,6 +230,9 @@ export function renderOverview() {
         openTemplatesModal();
         return;
       }
+      runningTemplates.add(tplId);
+      b.disabled = true;
+      b.classList.add('opacity-60', 'pointer-events-none');
       try {
         await saveTx({
           type: tpl.type || 'expense', scope: 'personal', amount: Number(tpl.amount) || 0, date: todayISO(),
@@ -226,13 +242,19 @@ export function renderOverview() {
           category: isTr ? 'Transfer' : (tpl.category || 'Other')
         });
         toast(`Logged "${tpl.title}"`, 'success');
-      } catch { toast('Could not log template', 'error'); }
+      } catch {
+        toast('Could not log template', 'error');
+      } finally {
+        setTimeout(() => {
+          runningTemplates.delete(tplId);
+          if (state.currentView === 'overview') renderOverview();
+        }, 450);
+      }
     }));
   }
 
   const rec = state.transactions.slice(0, 8), rEl = $('recent-transactions-list');
   rEl.innerHTML = rec.length ? rec.map((t) => rowHTML(t, true)).join('') : `<div class="p-8 text-center text-xs text-slate-400">No transactions yet. Tap <strong>+ New Entry</strong> to begin.</div>`;
-  if (rec.length) bindRows(rEl);
 }
 
 // --- FILTER DROPDOWNS ---
@@ -269,12 +291,10 @@ function renderCalendar() {
   txs.forEach((t) => {
     const sp = getShopSplit(t);
     if (sp) {
-      // Bucket upfront payment (or pending-only COD order) on order date
       if (t.date?.startsWith(mk) && (wf === 'all' || t.wallet === wf) && (sp.paid > 0 || sp.codPending)) {
         const d = addDayItem(t.date, t);
         if (sp.paid > 0) d.in += sp.paid;
       }
-      // Bucket paid COD on its actual received date (codPaidDate)
       const cDate = t.codPaidDate || t.date;
       if (sp.codPaid && cDate?.startsWith(mk) && (wf === 'all' || sp.codWallet === wf)) {
         const d = addDayItem(cDate, t);
@@ -312,7 +332,6 @@ function renderCalendar() {
   $('cal-selected-date-summary').textContent = si.items.length ? `${si.items.length} entries · In ${fmtMoney(si.in)} · Out ${fmtMoney(si.out)}` : 'No entries recorded';
   const dl = $('cal-selected-day-list');
   dl.innerHTML = si.items.length ? si.items.map((t) => rowHTML(t, false, dayCtx)).join('') : `<div class="p-6 text-center text-xs text-slate-400">No entries on this date.</div>`;
-  if (si.items.length) bindRows(dl);
 }
 
 export function renderMoneyHistory() {
@@ -340,24 +359,29 @@ export function renderMoneyHistory() {
   const box = $('history-grouped-list');
   if (!rows.length) { box.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-10 text-center text-xs text-slate-400">No matching transactions.</div>`; return; }
 
-  // Group under codPaidDate whenever only the COD slice matches the active month or wallet filter
-  const groups = new Map();
-  rows.forEach((t) => {
+  const keyed = rows.map((t) => {
     const sp = getShopSplit(t);
-    let k = t.date || 'Unknown';
+    let dk = t.date || 'Unknown';
     if (sp?.codPaid) {
       const upfrontMatches = (sp.paid > 0 || sp.codPending) && (mk === 'all' || t.date?.startsWith(mk)) && (wf === 'all' || t.wallet === wf);
       const codMatches = (mk === 'all' || (t.codPaidDate || t.date || '').startsWith(mk)) && (wf === 'all' || sp.codWallet === wf);
-      if (!upfrontMatches && codMatches && t.codPaidDate) {
-        k = t.codPaidDate;
-      }
+      if (!upfrontMatches && codMatches && t.codPaidDate) dk = t.codPaidDate;
     }
-    (groups.get(k) || groups.set(k, []).get(k)).push(t);
+    return { t, dk };
+  });
+  keyed.sort((a, b) => b.dk.localeCompare(a.dk) || (b.t.createdAt || 0) - (a.t.createdAt || 0));
+
+  const limit = state.historyLimit || HISTORY_PAGE_SIZE;
+  const visible = keyed.slice(0, limit);
+  const remaining = keyed.length - visible.length;
+
+  const groups = new Map();
+  visible.forEach(({ t, dk }) => {
+    (groups.get(dk) || groups.set(dk, []).get(dk)).push(t);
   });
 
   const listCtx = { periodKey: mk, walletFilter: wf };
-  const sortedGroups = Array.from(groups.entries()).sort((a, b) => b[0].localeCompare(a[0]));
-  box.innerHTML = sortedGroups.map(([dk, items]) => {
+  const groupsHtml = Array.from(groups.entries()).map(([dk, items]) => {
     let dIn = 0, dOut = 0;
     items.forEach((t) => {
       dIn += incomeInPeriod(t, mk, wf);
@@ -366,7 +390,12 @@ export function renderMoneyHistory() {
     const net = dIn - dOut;
     return `<div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden"><div class="px-4 sm:px-5 py-2.5 bg-slate-50/90 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 flex justify-between text-xs font-bold"><span>${esc(fmtDateHead(dk))}</span><span class="tabular-nums ${net > 0 ? 'text-emerald-600' : net < 0 ? 'text-rose-600' : 'text-slate-400'}">${dIn === 0 && dOut === 0 ? 'Transfer / COD' : fmtMoney(net, true)}</span></div><div class="divide-y divide-slate-100 dark:divide-slate-800/70">${items.map((t) => rowHTML(t, false, listCtx)).join('')}</div></div>`;
   }).join('');
-  bindRows(box);
+
+  const loadMoreHtml = remaining > 0
+    ? `<button type="button" data-load-more-history="1" class="w-full py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400 text-xs sm:text-sm font-bold text-indigo-600 dark:text-indigo-400 shadow-sm">Load More (${Math.min(HISTORY_PAGE_SIZE, remaining)} of ${remaining} remaining)</button>`
+    : '';
+
+  box.innerHTML = groupsHtml + loadMoreHtml;
 }
 
 // --- VIEW 3: MONEY ANALYTICS ---
@@ -447,7 +476,7 @@ export function renderMoneyAnalytics() {
   ce.innerHTML = groups.map((p) => `<div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 space-y-1 text-xs"><div class="flex justify-between font-bold"><span class="flex items-center gap-1.5 truncate"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.d}"></span>${esc(p.n)}</span><span class="text-slate-400">${totOut > 0 ? Math.round((p.st.out / totOut) * 100) : 0}%</span></div><div class="font-semibold text-rose-600 dark:text-rose-400 tabular-nums">Out: ${fmtMoney(p.st.out)}</div><div class="font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">In: ${fmtMoney(p.st.in)}</div></div>`).join('');
 }
 
-// --- MODAL 1: TRANSACTION ENTRY / EDIT (PRESERVES ARCHIVED WALLETS ON EDIT) ---
+// --- MODAL 1: TRANSACTION ENTRY / EDIT (PRESERVES ARCHIVED WALLETS & SUPPORTS REMOVING CUSTOM CATEGORIES) ---
 const renderWPills = (id, sel, cb) => {
   const box = $(id);
   const ws = getWallets();
@@ -482,8 +511,31 @@ function renderTxControls() {
     renderWPills('tx-wallet-pills', d.wallet, (id) => { d.wallet = id; renderTxControls(); });
     const cats = getCats(d.type); if (!cats.some((c) => c.name === d.category)) d.category = cats[0]?.name || 'Other';
     const cg = $('tx-category-grid');
-    cg.innerHTML = cats.map((c) => `<button type="button" data-pc="${esc(c.name)}" class="px-2 py-2 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1 ${c.name === d.category ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-500 text-indigo-700 dark:text-indigo-200 ring-1 ring-indigo-500' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}"><span class="text-base leading-none">${c.icon}</span><span class="truncate max-w-full">${esc(c.name)}</span></button>`).join('');
+    cg.innerHTML = cats.map((c) => {
+      const active = c.name === d.category;
+      return `<div class="relative">
+        <button type="button" data-pc="${esc(c.name)}" class="w-full px-2 py-2 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1 ${active ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-500 text-indigo-700 dark:text-indigo-200 ring-1 ring-indigo-500' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}"><span class="text-base leading-none">${c.icon}</span><span class="truncate max-w-full">${esc(c.name)}</span></button>
+        ${c.custom ? `<button type="button" data-del-cc="${esc(c.name)}" aria-label="Remove custom category" title="Remove custom category" class="absolute top-1 right-1 w-4 h-4 rounded-full bg-slate-200/90 dark:bg-slate-700 hover:bg-rose-500 hover:text-white text-slate-500 dark:text-slate-300 text-[10px] leading-none font-bold flex items-center justify-center">✕</button>` : ''}
+      </div>`;
+    }).join('');
     cg.querySelectorAll('[data-pc]').forEach((b) => b.addEventListener('click', () => { d.category = b.dataset.pc; renderTxControls(); }));
+    cg.querySelectorAll('[data-del-cc]').forEach((b) => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const catName = b.dataset.delCc;
+      const k = d.type === 'income' ? 'customIncomeCategories' : 'customExpenseCategories';
+      openConfirm(`Remove "${catName}"?`, 'Past entries will keep this category name, but it will be removed from your category picker.', async () => {
+        try {
+          const next = (state.workspace[k] || []).filter((n) => n !== catName);
+          await patchWs({ [k]: next });
+          state.workspace[k] = next;
+          if (d.category === catName) d.category = getCats(d.type)[0]?.name || 'Other';
+          renderTxControls();
+          toast(`Removed "${catName}"`, 'info');
+        } catch {
+          toast('Could not remove custom category', 'error');
+        }
+      }, 'Remove');
+    }));
   }
   document.querySelectorAll('.tx-person-toggle').forEach((b) => {
     const k = b.dataset.txPerson, c = getPersonColor(k), active = k === d.person;
@@ -742,7 +794,6 @@ function importBackup(file) {
           const patch = sanitizeRestoreSettings(p.settings);
           if (Object.keys(patch).length) await patchWs(patch);
 
-          // Count-based signature + ID matching preserves legitimate identical same-day entries
           const sig = (t) => [
             t.date || '', t.scope || 'personal', t.type || '', Number(t.amount) || 0, Number(t.orderTotal) || 0,
             t.receiptNo || '', t.codStatus || '', t.codPaidDate || '', t.customerName || '',
@@ -806,6 +857,11 @@ function importBackup(file) {
 export function bindMoneyEvents({ onOpenShopTx } = {}) {
   shopTxHandler = onOpenShopTx || null;
 
+  // Delegated handlers for transaction lists (Overview, Calendar, History)
+  ['recent-transactions-list', 'cal-selected-day-list', 'history-grouped-list'].forEach((id) => {
+    $(id)?.addEventListener('click', handleTxListClick);
+  });
+
   $('overview-view-all-btn').onclick = () => switchView('history', { historySub: 'money' });
   if ($('overview-edit-wallets-btn')) $('overview-edit-wallets-btn').onclick = openWalletsModal;
   ['desktop-settings-btn', 'mobile-settings-btn', 'sidebar-open-sync'].forEach((id) => { if ($(id)) $(id).onclick = openSettingsModal; });
@@ -822,6 +878,12 @@ export function bindMoneyEvents({ onOpenShopTx } = {}) {
   document.querySelectorAll('.quick-amt-btn').forEach((b) => b.addEventListener('click', () => ($('tx-amount').value = fmtNum(parseAmt($('tx-amount').value) + Number(b.dataset.quickAmt)))));
 
   $('toggle-add-custom-cat').onclick = () => { $('custom-cat-inline').classList.toggle('hidden'); $('custom-cat-input').focus(); };
+  $('custom-cat-input').onkeydown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      $('save-custom-cat-btn').click();
+    }
+  };
   $('save-custom-cat-btn').onclick = async () => {
     const name = $('custom-cat-input').value.trim(); if (!name) return;
     try {
@@ -971,13 +1033,13 @@ export function bindMoneyEvents({ onOpenShopTx } = {}) {
   $('cal-add-for-date-btn').onclick = () => openTxModal(null, state.calendarSelectedDate);
 
   let searchTimer = 0;
-  $('filter-search').oninput = (e) => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { state.filters.search = e.target.value; renderMoneyHistory(); }, 150); };
-  $('filter-month').onchange = (e) => { state.filters.month = e.target.value; if (e.target.value !== 'all') state.calendarMonth = e.target.value; renderMoneyHistory(); };
-  $('filter-wallet').onchange = (e) => { state.filters.wallet = e.target.value; state.walletFilterActive = e.target.value !== 'all'; renderMoneyHistory(); };
-  $('filter-type').onchange = (e) => { state.filters.type = e.target.value; renderMoneyHistory(); };
-  $('filter-person').onchange = (e) => { state.filters.person = e.target.value; renderMoneyHistory(); };
-  $('filter-scope').onchange = (e) => { state.filters.scope = e.target.value; renderMoneyHistory(); };
-  $('clear-filters-btn').onclick = () => { state.walletFilterActive = false; state.filters = { search: '', month: curMonth(), wallet: 'all', type: 'all', person: 'all', scope: 'all' }; $('filter-search').value = ''; renderMoneyHistory(); };
+  $('filter-search').oninput = (e) => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { state.filters.search = e.target.value; state.historyLimit = HISTORY_PAGE_SIZE; renderMoneyHistory(); }, 150); };
+  $('filter-month').onchange = (e) => { state.filters.month = e.target.value; state.historyLimit = HISTORY_PAGE_SIZE; if (e.target.value !== 'all') state.calendarMonth = e.target.value; renderMoneyHistory(); };
+  $('filter-wallet').onchange = (e) => { state.filters.wallet = e.target.value; state.historyLimit = HISTORY_PAGE_SIZE; state.walletFilterActive = e.target.value !== 'all'; renderMoneyHistory(); };
+  $('filter-type').onchange = (e) => { state.filters.type = e.target.value; state.historyLimit = HISTORY_PAGE_SIZE; renderMoneyHistory(); };
+  $('filter-person').onchange = (e) => { state.filters.person = e.target.value; state.historyLimit = HISTORY_PAGE_SIZE; renderMoneyHistory(); };
+  $('filter-scope').onchange = (e) => { state.filters.scope = e.target.value; state.historyLimit = HISTORY_PAGE_SIZE; renderMoneyHistory(); };
+  $('clear-filters-btn').onclick = () => { state.walletFilterActive = false; state.historyLimit = HISTORY_PAGE_SIZE; state.filters = { search: '', month: curMonth(), wallet: 'all', type: 'all', person: 'all', scope: 'all' }; $('filter-search').value = ''; renderMoneyHistory(); };
   $('export-csv-btn').onclick = exportCSV;
 
   // Analytics controls

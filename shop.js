@@ -10,9 +10,12 @@ import {
   switchView, patchWs, saveTx, delTx
 } from './core.js';
 
+const SHOP_HISTORY_PAGE_SIZE = 50;
 let shopBound = false;
 let shopChartErrNotified = false;
 let receiptRenderSeq = 0;
+let customerPhoneMap = new Map();
+let itemPriceMap = new Map();
 
 // --- HELPERS ---
 const shopTxs = () => state.transactions.filter((t) => t.scope === 'shop');
@@ -61,6 +64,59 @@ function getFilteredShop(overrideMonth = null) {
     }
     return true;
   });
+}
+
+// Smart autocomplete lists built from past shop sales (prioritizing selected shop's item prices)
+function populateShopSuggestions(activeShopId = '') {
+  const sales = shopTxs().filter(isSaleTx);
+  customerPhoneMap = new Map();
+  itemPriceMap = new Map();
+
+  const customers = [];
+  const seenCust = new Set();
+  const items = [];
+  const seenItems = new Set();
+
+  const recordItem = (it) => {
+    const name = String(it?.name || '').trim();
+    if (!name) return;
+    const key = name.toLowerCase();
+    const price = Number(it?.price) || 0;
+    if (!seenItems.has(key)) {
+      seenItems.add(key);
+      items.push(name);
+      if (price > 0) itemPriceMap.set(key, price);
+    } else if (price > 0 && !itemPriceMap.has(key)) {
+      itemPriceMap.set(key, price);
+    }
+  };
+
+  sales.forEach((t) => {
+    const cname = String(t.customerName || '').trim();
+    if (cname) {
+      const ck = cname.toLowerCase();
+      const phone = String(t.customerPhone || '').trim();
+      if (!seenCust.has(ck)) {
+        seenCust.add(ck);
+        customers.push(cname);
+      }
+      if (phone && !customerPhoneMap.has(ck)) customerPhoneMap.set(ck, phone);
+    }
+    if (activeShopId && (t.shopCategoryId || 'general') === activeShopId) {
+      (t.items || []).forEach(recordItem);
+    }
+  });
+
+  sales.forEach((t) => {
+    if (!activeShopId || (t.shopCategoryId || 'general') !== activeShopId) {
+      (t.items || []).forEach(recordItem);
+    }
+  });
+
+  const cList = $('stx-customer-list');
+  if (cList) cList.innerHTML = customers.slice(0, 150).map((n) => `<option value="${esc(n)}"></option>`).join('');
+  const iList = $('stx-item-list');
+  if (iList) iList.innerHTML = items.slice(0, 200).map((n) => `<option value="${esc(n)}"></option>`).join('');
 }
 
 function populateShopSelectors() {
@@ -130,47 +186,63 @@ function rowHTML(t) {
   </div>`;
 }
 
-function bindShopRows(el) {
-  el.querySelectorAll('[data-ed]').forEach((n) => n.addEventListener('click', () => {
-    const t = state.transactions.find((x) => x.id === n.dataset.ed);
-    if (t) openShopTxModal(isSaleTx(t) ? 'sale' : 'capital', t);
-  }));
-  el.querySelectorAll('[data-rc]').forEach((n) => n.addEventListener('click', (e) => {
+// Delegated row actions (bound once per shop list container)
+function handleShopListClick(e) {
+  const loadMoreBtn = e.target.closest('[data-load-more-shop]');
+  if (loadMoreBtn) {
+    state.shopHistoryLimit = (state.shopHistoryLimit || SHOP_HISTORY_PAGE_SIZE) + SHOP_HISTORY_PAGE_SIZE;
+    renderShopHistory();
+    return;
+  }
+  const delBtn = e.target.closest('[data-dl]');
+  if (delBtn) {
     e.stopPropagation();
-    const t = state.transactions.find((x) => x.id === n.dataset.rc);
-    if (t) openReceiptModal(t);
-  }));
-  el.querySelectorAll('[data-cod]').forEach((n) => n.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const t = state.transactions.find((x) => x.id === n.dataset.cod);
-    if (t) openCodModal(t);
-  }));
-  el.querySelectorAll('[data-dl]').forEach((n) => n.addEventListener('click', (e) => {
-    e.stopPropagation();
+    const txId = delBtn.dataset.dl;
     openConfirm('Delete Shop Entry?', 'Your linked wallet balance will adjust automatically.', async () => {
       try {
-        await delTx(n.dataset.dl);
+        await delTx(txId);
         toast('Deleted', 'success');
       } catch {
         toast('Could not delete shop entry', 'error');
       }
     }, 'Delete');
-  }));
+    return;
+  }
+  const rcBtn = e.target.closest('[data-rc]');
+  if (rcBtn) {
+    e.stopPropagation();
+    const t = state.transactions.find((x) => x.id === rcBtn.dataset.rc);
+    if (t) openReceiptModal(t);
+    return;
+  }
+  const codBtn = e.target.closest('[data-cod]');
+  if (codBtn) {
+    e.stopPropagation();
+    const t = state.transactions.find((x) => x.id === codBtn.dataset.cod);
+    if (t) openCodModal(t);
+    return;
+  }
+  const editEl = e.target.closest('[data-ed]');
+  if (editEl) {
+    const t = state.transactions.find((x) => x.id === editEl.dataset.ed);
+    if (t) openShopTxModal(isSaleTx(t) ? 'sale' : 'capital', t);
+  }
 }
 
 // --- VIEW: SHOP HOME ---
 export function renderShopHome() {
   const shops = getShops(), txs = shopTxs(), td = todayISO();
-  let tdSales = 0, totRev = 0, totCap = 0, totCod = 0;
+  let tdSales = 0, totRev = 0, totCap = 0, totCod = 0, totCodCount = 0;
   const stats = {};
-  shops.forEach((s) => { const sc = Number(s.startingCapital) || 0; totCap += sc; stats[s.id] = { ...s, sales: 0, capital: sc, cod: 0 }; });
+  shops.forEach((s) => { const sc = Number(s.startingCapital) || 0; totCap += sc; stats[s.id] = { ...s, sales: 0, capital: sc, cod: 0, codCount: 0 }; });
 
   txs.forEach((t) => {
     const sId = t.shopCategoryId || 'general';
-    const st = stats[sId] ||= { ...getShop(sId, t.shopCategoryName || t.category), sales: 0, capital: 0, cod: 0 };
+    const st = stats[sId] ||= { ...getShop(sId, t.shopCategoryName || t.category), sales: 0, capital: 0, cod: 0, codCount: 0 };
     if (isSaleTx(t)) {
       const col = collectedOf(t), pc = pendingCodOf(t);
       totRev += col; totCod += pc; st.sales += col; st.cod += pc;
+      if (pc > 0) { totCodCount++; st.codCount++; }
       if (t.date === td) tdSales += paidUpfront(t);
       if (codStatusOf(t) === 'paid' && (t.codPaidDate || t.date) === td) tdSales += codAmtOf(t);
     } else {
@@ -186,6 +258,8 @@ export function renderShopHome() {
   $('hero-net-label').textContent = net >= 0 ? '═ Net Profit' : '═ To Break Even';
   $('hero-net-profit').textContent = net >= 0 ? fmtMoney(net, true) : fmtMoney(Math.abs(net));
   $('hero-net-profit').className = `text-base sm:text-lg font-extrabold tabular-nums text-right break-words ${net >= 0 ? 'text-emerald-300' : 'text-amber-300'}`;
+  const codLbl = $('hero-pending-cod-label');
+  if (codLbl) codLbl.textContent = totCodCount > 0 ? `⏳ Pending COD (${totCodCount} ${totCodCount === 1 ? 'order' : 'orders'})` : '⏳ Pending COD';
   $('hero-pending-cod').textContent = fmtMoney(totCod);
 
   const sg = $('shops-grid');
@@ -200,13 +274,14 @@ export function renderShopHome() {
         <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60"><p class="text-[10px] font-semibold uppercase text-slate-400">Sales</p><p class="font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums break-words mt-0.5">${fmtMoney(s.sales)}</p></div>
         <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60"><p class="text-[10px] font-semibold uppercase text-slate-400">Capital</p><p class="font-extrabold text-rose-600 dark:text-rose-400 tabular-nums break-words mt-0.5">${fmtMoney(s.capital)}</p></div>
         <div class="col-span-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex justify-between gap-2"><span class="text-[10px] font-bold uppercase text-slate-400">${sn >= 0 ? 'Net Profit' : 'Left to Break Even'}</span><span class="font-extrabold tabular-nums ${sn >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-amber-600 dark:text-amber-400'}">${sn >= 0 ? fmtMoney(sn, true) : fmtMoney(Math.abs(sn))}</span></div>
-        ${s.cod > 0 ? `<div class="col-span-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 flex justify-between text-amber-700 dark:text-amber-300"><span class="text-[10px] font-bold uppercase">⏳ Pending COD</span><span class="font-extrabold tabular-nums">${fmtMoney(s.cod)}</span></div>` : ''}
+        ${s.cod > 0 ? `<div class="col-span-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 flex justify-between text-amber-700 dark:text-amber-300"><span class="text-[10px] font-bold uppercase">⏳ Pending COD (${s.codCount})</span><span class="font-extrabold tabular-nums">${fmtMoney(s.cod)}</span></div>` : ''}
       </div>
       <div class="space-y-1"><div class="flex justify-between text-[10px] font-semibold text-slate-400"><span>Capital Recovery</span><span>${pct}%</span></div><div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%;background:${s.hex}"></div></div></div>
     </button>`;
   }).join('');
   sg.querySelectorAll('[data-sh]').forEach((b) => b.addEventListener('click', () => {
     state.shopFilterActive = true;
+    state.shopHistoryLimit = SHOP_HISTORY_PAGE_SIZE;
     state.shopFilters.search = '';
     state.shopFilters.category = b.dataset.sh;
     state.shopFilters.month = 'all';
@@ -217,10 +292,9 @@ export function renderShopHome() {
 
   const rec = txs.slice(0, 8), rEl = $('shop-recent-list');
   rEl.innerHTML = rec.length ? rec.map(rowHTML).join('') : `<div class="p-8 text-center text-xs text-slate-400">No shop activity yet. Tap <strong>+</strong> to record a sale.</div>`;
-  if (rec.length) bindShopRows(rEl);
 }
 
-// --- VIEW: SHOP HISTORY & CALENDAR (CROSS-MONTH COD ACCURATE) ---
+// --- VIEW: SHOP HISTORY & CALENDAR (CROSS-MONTH COD ACCURATE + LOAD MORE) ---
 function renderShopCalendar() {
   const mk = state.shopCalendarMonth || curMonth(), [y, m] = mk.split('-').map(Number);
   $('shop-cal-month-title').textContent = fmtMonth(mk);
@@ -284,7 +358,6 @@ function renderShopCalendar() {
   const dl = $('shop-cal-selected-day-list');
   if (dl) {
     dl.innerHTML = si.items.length ? si.items.map(rowHTML).join('') : `<div class="p-6 text-center text-xs text-slate-400">No shop records on this date.</div>`;
-    if (si.items.length) bindShopRows(dl);
   }
 }
 
@@ -302,7 +375,6 @@ export function renderShopHistory() {
 
   const mk = state.shopFilters.month;
   const flt = getFilteredShop();
-  // When viewing a specific month, sort cross-month COD receipts by their received date in that month
   if (mk !== 'all') {
     flt.sort((a, b) => effectiveShopDate(b, mk).localeCompare(effectiveShopDate(a, mk)) || (b.createdAt || 0) - (a.createdAt || 0));
   }
@@ -319,10 +391,19 @@ export function renderShopHistory() {
   if (isCal) return renderShopCalendar();
 
   const hl = $('shop-history-list');
-  hl.innerHTML = flt.length
-    ? `<div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm divide-y divide-slate-100 dark:divide-slate-800/70 overflow-hidden">${flt.map(rowHTML).join('')}</div>`
-    : `<div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-10 text-center text-xs text-slate-400">No shop records found.</div>`;
-  if (flt.length) bindShopRows(hl);
+  if (!flt.length) {
+    hl.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-10 text-center text-xs text-slate-400">No shop records found.</div>`;
+    return;
+  }
+
+  const limit = state.shopHistoryLimit || SHOP_HISTORY_PAGE_SIZE;
+  const visible = flt.slice(0, limit);
+  const remaining = flt.length - visible.length;
+  const loadMoreHtml = remaining > 0
+    ? `<button type="button" data-load-more-shop="1" class="w-full py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-amber-400 text-xs sm:text-sm font-bold text-amber-600 dark:text-amber-400 shadow-sm">Load More (${Math.min(SHOP_HISTORY_PAGE_SIZE, remaining)} of ${remaining} remaining)</button>`
+    : '';
+
+  hl.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm divide-y divide-slate-100 dark:divide-slate-800/70 overflow-hidden">${visible.map(rowHTML).join('')}</div>${loadMoreHtml}`;
 }
 
 // --- VIEW: SHOP ANALYTICS (PER-SHOP FILTER + ORDER-BASIS AOV + OFFLINE CHART RETRY) ---
@@ -449,19 +530,51 @@ function computeSale(sync = true) {
   return { subtotal: sub, delivery: del, discount: dis, grand, paid, cod: Math.max(0, grand - paid) };
 }
 
-function renderItemRows() {
+function renderItemRows(focusIdx = null) {
   const box = $('stx-items-list');
   box.innerHTML = state.shopDraft.items.map((it, i) => `<div class="grid grid-cols-12 gap-1.5 items-center">
-    <input type="text" placeholder="Item name" value="${esc(it.name)}" data-in="${i}" class="col-span-6 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold"/>
+    <input type="text" list="stx-item-list" placeholder="Item name" value="${esc(it.name)}" data-in="${i}" class="col-span-6 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold"/>
     <input type="number" min="1" step="1" value="${it.qty || 1}" data-iq="${i}" class="col-span-2 px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-center tabular-nums"/>
     <input type="text" inputmode="decimal" placeholder="Price" value="${it.price !== '' ? fmtNum(it.price) : ''}" data-ip="${i}" class="col-span-3 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold tabular-nums"/>
     <button type="button" aria-label="Remove item" data-ir="${i}" class="col-span-1 text-slate-400 hover:text-rose-500 font-bold ${state.shopDraft.items.length <= 1 ? 'opacity-20 pointer-events-none' : ''}">✕</button>
   </div>`).join('');
-  box.querySelectorAll('[data-in]').forEach((el) => (el.oninput = () => (state.shopDraft.items[+el.dataset.in].name = el.value)));
+
+  box.querySelectorAll('[data-in]').forEach((el) => {
+    const syncItemName = () => {
+      const idx = +el.dataset.in;
+      const item = state.shopDraft.items[idx];
+      if (!item) return;
+      item.name = el.value;
+      const matchedPrice = itemPriceMap.get(el.value.trim().toLowerCase());
+      const priceEl = box.querySelector(`[data-ip="${idx}"]`);
+      if (matchedPrice > 0 && priceEl && (item.price === '' || priceEl.dataset.autofilled === '1')) {
+        item.price = matchedPrice;
+        priceEl.value = fmtNum(matchedPrice);
+        priceEl.dataset.autofilled = '1';
+        computeSale(true);
+      }
+    };
+    el.oninput = syncItemName;
+    el.onchange = syncItemName;
+  });
   box.querySelectorAll('[data-iq]').forEach((el) => (el.oninput = () => { state.shopDraft.items[+el.dataset.iq].qty = Math.max(1, parseInt(el.value, 10) || 1); computeSale(true); }));
-  box.querySelectorAll('[data-ip]').forEach((el) => (el.oninput = () => { fmtAmtInput(el); const p = parseAmt(el.value); state.shopDraft.items[+el.dataset.ip].price = el.value ? p : ''; computeSale(true); }));
+  box.querySelectorAll('[data-ip]').forEach((el) => (el.oninput = () => {
+    el.dataset.autofilled = '';
+    fmtAmtInput(el);
+    const p = parseAmt(el.value);
+    state.shopDraft.items[+el.dataset.ip].price = el.value ? p : '';
+    computeSale(true);
+  }));
   box.querySelectorAll('[data-ir]').forEach((b) => (b.onclick = () => { state.shopDraft.items.splice(+b.dataset.ir, 1); renderItemRows(); }));
   computeSale(true);
+
+  if (focusIdx !== null) {
+    const target = box.querySelector(`[data-in="${focusIdx}"]`);
+    if (target) {
+      target.focus();
+      target.scrollIntoView?.({ block: 'nearest' });
+    }
+  }
 }
 
 function renderCodEditBanner() {
@@ -519,6 +632,7 @@ function renderShopTxControls() {
     ct.innerHTML = COST_SUBTYPES.map((x) => `<button type="button" data-ct="${esc(x)}" class="px-3 py-1.5 rounded-xl border text-xs font-bold ${x === d.costSubType ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-700 dark:text-rose-200' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">${esc(x)}</button>`).join('');
     ct.querySelectorAll('[data-ct]').forEach((b) => (b.onclick = () => { d.costSubType = b.dataset.ct; renderShopTxControls(); }));
   } else {
+    populateShopSuggestions(d.shopCategoryId);
     renderItemRows();
     renderCodEditBanner();
   }
@@ -537,6 +651,7 @@ function renderShopTxControls() {
 
 export function openShopTxModal(mode = 'sale', tx = null, presetShop = null, presetDate = null) {
   $('stx-error').classList.add('hidden');
+  if ($('stx-customer-phone')) $('stx-customer-phone').dataset.autofilled = '';
   const ws = getWallets(), shops = getShops();
   if (tx) {
     const m = isSaleTx(tx) ? 'sale' : 'capital', ot = orderTot(tx), pUp = paidUpfront(tx), cA = codAmtOf(tx);
@@ -740,7 +855,6 @@ function buildReceiptText(tx) {
 }
 
 async function drawReceipt(tx) {
-  // Wait briefly for web fonts (Inter) so canvas typography is crisp on first open
   try {
     if (document.fonts?.ready) {
       await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 300))]);
@@ -762,7 +876,6 @@ async function drawReceipt(tx) {
   ctx.font = '800 32px Inter, system-ui, sans-serif'; const nameL = wrapTxt(ctx, shopName, cntW - 20);
   ctx.font = '600 18px Inter, system-ui, sans-serif'; const footL = wrapTxt(ctx, sh.footer || 'Thank you for shopping with us!', cntW - 24);
 
-  // Pre-wrap meta values (especially long customer names) so right-aligned text never collides with left labels
   const rawMeta = [['Receipt No.', tx.receiptNo || 'DF-RECEIPT', true], ['Date', tx.date || todayISO(), true], ['Customer', tx.customerName || 'Valued Customer', true], ...(tx.customerPhone ? [['Phone', tx.customerPhone, false]] : [])];
   const metaMaxW = cntW - 155;
   const metaRows = rawMeta.map(([k, v, b]) => {
@@ -869,8 +982,14 @@ export function initShopModule() {
   if (shopBound) return;
   shopBound = true;
 
+  // Delegated handlers for shop lists (Recent, Calendar, History)
+  ['shop-recent-list', 'shop-cal-selected-day-list', 'shop-history-list'].forEach((id) => {
+    $(id)?.addEventListener('click', handleShopListClick);
+  });
+
   $('hero-pending-cod-btn').onclick = () => {
     state.shopFilterActive = true;
+    state.shopHistoryLimit = SHOP_HISTORY_PAGE_SIZE;
     state.shopFilters.search = '';
     state.shopFilters.category = 'all';
     state.shopFilters.type = 'pending_cod';
@@ -906,7 +1025,25 @@ export function initShopModule() {
     state.shopDraft.mode = b.dataset.stxMode;
     renderShopTxControls();
   }));
-  $('stx-add-item-btn').onclick = () => { state.shopDraft.items.push({ name: '', qty: 1, price: '' }); renderItemRows(); };
+
+  // Smart Customer Phone auto-fill
+  const syncCustomerPhone = () => {
+    const custEl = $('stx-customer'), phoneEl = $('stx-customer-phone');
+    if (!custEl || !phoneEl) return;
+    const phone = customerPhoneMap.get(custEl.value.trim().toLowerCase());
+    if (phone && (!phoneEl.value.trim() || phoneEl.dataset.autofilled === '1')) {
+      phoneEl.value = phone;
+      phoneEl.dataset.autofilled = '1';
+    }
+  };
+  $('stx-customer')?.addEventListener('input', syncCustomerPhone);
+  $('stx-customer')?.addEventListener('change', syncCustomerPhone);
+  $('stx-customer-phone')?.addEventListener('input', () => { $('stx-customer-phone').dataset.autofilled = ''; });
+
+  $('stx-add-item-btn').onclick = () => {
+    state.shopDraft.items.push({ name: '', qty: 1, price: '' });
+    renderItemRows(state.shopDraft.items.length - 1);
+  };
   ['stx-delivery', 'stx-discount'].forEach((id) => ($(id).oninput = () => { fmtAmtInput($(id)); computeSale(true); }));
   $('stx-capital-amount').oninput = () => fmtAmtInput($('stx-capital-amount'));
   $('stx-btn-full-paid').onclick = () => { state.shopDraft.splitMode = 'full_paid'; computeSale(true); };
@@ -956,7 +1093,6 @@ export function initShopModule() {
     let reopenedCod = false;
 
     if (sale) {
-      // Allow 0 Ks gift/bonus items when named, while still requiring an order total > 0
       const cleanItems = state.shopDraft.items
         .map((it) => ({ name: (it.name || '').trim(), qty: Math.max(1, Number(it.qty) || 1), price: parseAmt(it.price) }))
         .filter((it) => it.price > 0 || it.name.length > 0)
@@ -966,7 +1102,6 @@ export function initShopModule() {
 
       const ex = editId ? state.transactions.find((t) => t.id === editId) : null;
       const prevPaidCod = Boolean(editId && state.shopDraft.existingCodStatus === 'paid' && cod > 0);
-      // Do not silently mark newly added COD balance as paid if the user increased COD during an edit
       const keepPaid = prevPaidCod && cod <= (Number(state.shopDraft.existingCodAmount) || 0);
       if (prevPaidCod && !keepPaid) reopenedCod = true;
       const cSt = cod <= 0 ? 'none' : (keepPaid ? 'paid' : 'pending');
@@ -1045,7 +1180,6 @@ export function initShopModule() {
           await navigator.share({ files: [file], title: 'Customer Receipt' });
           return;
         } catch (err) {
-          // Do not fall back to downloading when the user intentionally cancelled the Share Sheet
           if (err?.name === 'AbortError') return;
         }
       }
@@ -1069,7 +1203,6 @@ export function initShopModule() {
         const sc = Math.min(1, 160 / Math.max(im.width, im.height));
         const c = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(im.width * sc)), height: Math.max(1, Math.round(im.height * sc)) });
         const lctx = c.getContext('2d');
-        // Paint solid white background before drawing so transparent PNG logos never turn black in JPEG
         lctx.fillStyle = '#ffffff';
         lctx.fillRect(0, 0, c.width, c.height);
         lctx.drawImage(im, 0, 0, c.width, c.height);
@@ -1096,11 +1229,11 @@ export function initShopModule() {
 
   // Shop History Filters (Debounced Search — re-renders ONLY Shop History/Calendar)
   let shopSearchTimer = 0;
-  $('shop-search').oninput = (e) => { clearTimeout(shopSearchTimer); shopSearchTimer = setTimeout(() => { state.shopFilters.search = e.target.value; renderShopHistory(); }, 150); };
-  $('shop-filter-month').onchange = (e) => { state.shopFilters.month = e.target.value; if (e.target.value !== 'all') state.shopCalendarMonth = e.target.value; renderShopHistory(); };
-  $('shop-filter-cat').onchange = (e) => { state.shopFilters.category = e.target.value; state.shopFilterActive = e.target.value !== 'all'; renderShopHistory(); };
-  $('shop-filter-type').onchange = (e) => { state.shopFilters.type = e.target.value; renderShopHistory(); };
-  $('shop-reset-filters-btn').onclick = () => { state.shopFilterActive = false; state.shopFilters = { search: '', month: curMonth(), category: 'all', type: 'all' }; $('shop-search').value = ''; renderShopHistory(); };
+  $('shop-search').oninput = (e) => { clearTimeout(shopSearchTimer); shopSearchTimer = setTimeout(() => { state.shopFilters.search = e.target.value; state.shopHistoryLimit = SHOP_HISTORY_PAGE_SIZE; renderShopHistory(); }, 150); };
+  $('shop-filter-month').onchange = (e) => { state.shopFilters.month = e.target.value; state.shopHistoryLimit = SHOP_HISTORY_PAGE_SIZE; if (e.target.value !== 'all') state.shopCalendarMonth = e.target.value; renderShopHistory(); };
+  $('shop-filter-cat').onchange = (e) => { state.shopFilters.category = e.target.value; state.shopHistoryLimit = SHOP_HISTORY_PAGE_SIZE; state.shopFilterActive = e.target.value !== 'all'; renderShopHistory(); };
+  $('shop-filter-type').onchange = (e) => { state.shopFilters.type = e.target.value; state.shopHistoryLimit = SHOP_HISTORY_PAGE_SIZE; renderShopHistory(); };
+  $('shop-reset-filters-btn').onclick = () => { state.shopFilterActive = false; state.shopHistoryLimit = SHOP_HISTORY_PAGE_SIZE; state.shopFilters = { search: '', month: curMonth(), category: 'all', type: 'all' }; $('shop-search').value = ''; renderShopHistory(); };
   $('export-shop-csv-btn').onclick = () => {
     const rows = getFilteredShop(); if (!rows.length) return toast('No shop records to export', 'info');
     const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;

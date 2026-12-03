@@ -1,6 +1,6 @@
 // Delights Flow — Shared Core Engine (Firebase, GIS Auth, Firestore Sync, State, Helpers, Back Navigation, Auto-Update)
 
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.0.1';
 
 export const FIREBASE_CONFIG = window.__firebase_config || {
   apiKey: "AIzaSyAKgqAtXONpTX9h87pm-sUx7MY0JJyEPTE",
@@ -105,7 +105,7 @@ export const state = {
   workspace: defaultWorkspace(),
   transactions: [],
   // Money view state
-  historyMode: 'list', calendarMonth: curMonth(), calendarSelectedDate: todayISO(), walletFilterActive: false,
+  historyMode: 'list', historyLimit: 50, calendarMonth: curMonth(), calendarSelectedDate: todayISO(), walletFilterActive: false,
   filters: { search: '', month: curMonth(), wallet: 'all', type: 'all', person: 'all', scope: 'all' },
   analyticsMonth: curMonth(), analyticsScope: 'all',
   txDraft: { editId: null, type: 'expense', wallet: 'cash', fromWallet: 'cash', toWallet: 'bank', category: 'Food & Dining', person: 'person1' },
@@ -113,7 +113,7 @@ export const state = {
   settingsPersonColorsDraft: { ...DEFAULT_PERSON_COLORS }, openPersonColorPicker: null,
   // Shop view state
   shopFilterActive: false, shopFilters: { search: '', month: curMonth(), category: 'all', type: 'all' },
-  shopHistoryMode: 'list', shopCalendarMonth: curMonth(), shopCalendarSelectedDate: todayISO(),
+  shopHistoryMode: 'list', shopHistoryLimit: 50, shopCalendarMonth: curMonth(), shopCalendarSelectedDate: todayISO(),
   shopAnalyticsMonth: curMonth(), shopAnalyticsShopId: 'all',
   shopDraft: { editId: null, mode: 'sale', shopCategoryId: 'shop1', costSubType: 'Stock / Capital', wallet: 'cash', items: [{ name: '', qty: 1, price: '' }], splitMode: 'full_paid', existingCodStatus: 'none', existingCodWallet: '', existingCodPaidDate: '' },
   codPayDraft: { txId: null, wallet: 'cash' }, settingsShopsDraft: [], openColorPickerShopId: null, logoUploadTargetIdx: -1, activeReceiptTx: null,
@@ -121,6 +121,19 @@ export const state = {
   confirmCallback: null,
   charts: { expenseCategory: null, incomeExpense: null, walletDistribution: null, personBreakdown: null, shopTrend: null, shopCats: null, shopCosts: null }
 };
+
+// --- SNAPSHOT CACHE STATE ---
+let snapTimer = 0;
+let activeSubscribedWsId = '';
+let loadedSnapWsId = '';
+let snapBalances = null;
+let snapBalancesWsId = '';
+let queuedWriteCount = 0;
+
+function clearSnapBalances() {
+  snapBalances = null;
+  snapBalancesWsId = '';
+}
 
 // --- FORMATTERS & DOMAIN HELPERS ---
 export const isActiveUser = (v) => v === 'person1' || v === 'person2';
@@ -168,7 +181,7 @@ export const getCats = (type) => {
   const base = type === 'income' ? INC_CATS : EXP_CATS;
   const custom = (type === 'income' ? state.workspace.customIncomeCategories : state.workspace.customExpenseCategories) || [];
   const seen = new Set(base.map((c) => c.name.toLowerCase()));
-  return [...base, ...custom.filter((n) => n && !seen.has(n.toLowerCase())).map((name) => ({ name, icon: type === 'income' ? '💵' : '🏷️' }))];
+  return [...base, ...custom.filter((n) => n && !seen.has(n.toLowerCase())).map((name) => ({ name, icon: type === 'income' ? '💵' : '🏷️', custom: true }))];
 };
 export const catIcon = (txOrType, name) => {
   if (typeof txOrType === 'object' && txOrType) return txOrType.scope === 'shop' ? (txOrType.type === 'income' ? '🛍️' : '📦') : catIcon(txOrType.type, txOrType.category);
@@ -211,7 +224,15 @@ export const getShopSplit = (t) => {
 
 export const computeBalances = () => {
   const bal = {};
-  getWallets().forEach((w) => (bal[w.id] = Number(state.workspace.openingBalances?.[w.id]) || 0));
+  const wallets = getWallets();
+  if (snapBalances && snapBalancesWsId === state.workspaceId) {
+    wallets.forEach((w) => {
+      const v = snapBalances[w.id];
+      bal[w.id] = roundMoney(v !== undefined ? v : (Number(state.workspace.openingBalances?.[w.id]) || 0));
+    });
+    return bal;
+  }
+  wallets.forEach((w) => (bal[w.id] = Number(state.workspace.openingBalances?.[w.id]) || 0));
   state.transactions.forEach((t) => {
     const sp = getShopSplit(t);
     if (sp) {
@@ -311,7 +332,11 @@ export const hasOpenModal = () => MODAL_IDS.some((id) => { const el = $(id); ret
 export const closeTopModal = () => {
   for (const id of MODAL_IDS) {
     const el = $(id);
-    if (el && !el.classList.contains('hidden')) { el.classList.add('hidden'); return id; }
+    if (el && !el.classList.contains('hidden')) {
+      el.classList.add('hidden');
+      if (id === 'confirm-modal') state.confirmCallback = null;
+      return id;
+    }
   }
   return null;
 };
@@ -404,6 +429,10 @@ export async function switchView(view, opts = {}) {
       state.shopFilters.category = 'all'; state.shopFilters.type = 'all'; state.shopFilters.month = curMonth(); state.shopFilterActive = false;
     }
   }
+  if (view === 'history') {
+    state.historyLimit = 50;
+    state.shopHistoryLimit = 50;
+  }
   if (opts.historySub) state.historySub = opts.historySub;
   if (opts.analyticsSub) state.analyticsSub = opts.analyticsSub;
 
@@ -462,30 +491,32 @@ export const updateSyncUI = (status) => {
   document.querySelectorAll('.sync-text').forEach((el) => (el.textContent = eff === 'synced' ? 'Live Synced' : eff === 'offline' ? 'Offline (Queued)' : 'Connecting...'));
 };
 
-// --- SNAPSHOT CACHE (DEBOUNCED & WORKSPACE-ISOLATED) ---
-let snapTimer = 0;
-let activeSubscribedWsId = '';
-let loadedSnapWsId = '';
-let queuedWriteCount = 0;
-
+// --- SNAPSHOT CACHE (DEBOUNCED, WORKSPACE-ISOLATED, BALANCE-ACCURATE FOR 600+ TXS) ---
 export function saveSnap(wsId = state.workspaceId) {
   if (!wsId || wsId !== state.workspaceId) return;
   clearTimeout(snapTimer);
   const targetWsId = wsId;
   snapTimer = setTimeout(() => {
     if (targetWsId !== state.workspaceId) return;
-    const write = (ws, txs) => {
-      localStorage.setItem(`df_snap_${targetWsId}`, JSON.stringify({ workspace: ws, transactions: txs, userWorkspaces: state.userWorkspaces, savedAt: Date.now() }));
+    const cachedBalances = computeBalances();
+    const alreadyTruncated = Boolean(snapBalances && snapBalancesWsId === targetWsId);
+    const write = (ws, limit) => {
+      const txs = state.transactions.slice(0, limit);
+      const truncated = alreadyTruncated || state.transactions.length > limit;
+      localStorage.setItem(`df_snap_${targetWsId}`, JSON.stringify({
+        workspace: ws, transactions: txs, cachedBalances, truncated,
+        userWorkspaces: state.userWorkspaces, savedAt: Date.now()
+      }));
       localStorage.setItem('df_user_ws', JSON.stringify(state.userWorkspaces || []));
     };
-    try { write(state.workspace, state.transactions.slice(0, 600)); }
+    try { write(state.workspace, 600); }
     catch {
       try {
         write({
           ...state.workspace,
           shopCategories: (state.workspace.shopCategories || []).map((c) => ({ ...c, logoDataUrl: '' })),
           shopProfile: { ...(state.workspace.shopProfile || {}), logoDataUrl: '' }
-        }, state.transactions.slice(0, 200));
+        }, 200);
       } catch {}
     }
   }, 250);
@@ -510,6 +541,12 @@ export function loadSnap(wsId) {
       shopProfile: { name: w.shopProfile?.name || '', footer: w.shopProfile?.footer || 'Thank you for your purchase!', logoDataUrl: w.shopProfile?.logoDataUrl || '' }
     };
     state.transactions = Array.isArray(snap.transactions) ? snap.transactions : [];
+    if (snap.truncated && snap.cachedBalances && typeof snap.cachedBalances === 'object') {
+      snapBalances = snap.cachedBalances;
+      snapBalancesWsId = wsId;
+    } else {
+      clearSnapBalances();
+    }
     if (Array.isArray(snap.userWorkspaces) && snap.userWorkspaces.length) state.userWorkspaces = snap.userWorkspaces;
     loadedSnapWsId = wsId;
     return true;
@@ -520,6 +557,7 @@ export const clearSnaps = () => {
   clearTimeout(snapTimer);
   activeSubscribedWsId = '';
   loadedSnapWsId = '';
+  clearSnapBalances();
   queuedWriteCount = 0;
   try { Object.keys(localStorage).forEach((k) => { if (k.startsWith('df_snap_') || ['df_active_ws', 'df_last_uid', 'df_user_ws'].includes(k)) localStorage.removeItem(k); }); } catch {}
 };
@@ -562,12 +600,11 @@ export const detachListeners = () => {
   unsubUser?.(); unsubWs?.(); unsubTx?.();
   unsubUser = unsubWs = unsubTx = null;
   activeSubscribedWsId = '';
+  clearSnapBalances();
   queuedWriteCount = 0;
 };
 
 // --- OFFLINE-SAFE WRITE SETTLER ---
-// Clears timeout timers on completion and tracks queued writes so local latency-compensated
-// snapshots never falsely flip "Offline (Queued)" back to "Live Synced" before server ACK.
 function settleWrite(promise, errLabel = 'Could not sync changes') {
   let done = false;
   let timedOut = false;
@@ -634,6 +671,7 @@ export async function saveUserProfile(extra = {}) {
 
 export async function patchWs(patch) {
   await requireAuth();
+  clearSnapBalances();
   await settleWrite(
     fb.updateDoc(fb.doc(db, 'delights_flow_workspaces', state.workspaceId), { ...patch, updatedAt: Date.now() }),
     'Could not save workspace settings'
@@ -642,6 +680,7 @@ export async function patchWs(patch) {
 
 export async function saveTx(payload, editId = null) {
   await requireAuth();
+  clearSnapBalances();
   const col = fb.collection(db, 'delights_flow_workspaces', state.workspaceId, 'transactions');
   if (editId) {
     await settleWrite(
@@ -658,6 +697,7 @@ export async function saveTx(payload, editId = null) {
 
 export async function batchSaveTxs(items) {
   await requireAuth();
+  clearSnapBalances();
   if (!Array.isArray(items) || !items.length) return 0;
   const col = fb.collection(db, 'delights_flow_workspaces', state.workspaceId, 'transactions');
   const CHUNK = 450;
@@ -678,6 +718,7 @@ export async function batchSaveTxs(items) {
 
 export async function delTx(id) {
   await requireAuth();
+  clearSnapBalances();
   await settleWrite(
     fb.deleteDoc(fb.doc(db, 'delights_flow_workspaces', state.workspaceId, 'transactions', id)),
     'Could not delete entry'
@@ -758,7 +799,10 @@ export function subscribeWs(wsId) {
   // Always isolate state when switching ledgers so previous rows/filters/search never leak
   if (!isColdAttach) {
     loadedSnapWsId = '';
+    clearSnapBalances();
     state.transactions = [];
+    state.historyLimit = 50;
+    state.shopHistoryLimit = 50;
     state.filters = { search: '', month: curMonth(), wallet: 'all', type: 'all', person: 'all', scope: 'all' };
     state.walletFilterActive = false;
     state.shopFilters = { search: '', month: curMonth(), category: 'all', type: 'all' };
@@ -785,6 +829,7 @@ export function subscribeWs(wsId) {
         const nextWsId = state.userWorkspaces[0]?.id || '';
         state.workspaceId = nextWsId;
         activeSubscribedWsId = '';
+        clearSnapBalances();
         saveUserProfile({ activeWorkspaceId: nextWsId });
         if (nextWsId) subscribeWs(nextWsId);
         else openOnboarding(false);
@@ -821,6 +866,7 @@ export function subscribeWs(wsId) {
       const nextWsId = state.userWorkspaces[0]?.id || '';
       state.workspaceId = nextWsId;
       activeSubscribedWsId = '';
+      clearSnapBalances();
       saveUserProfile({ activeWorkspaceId: nextWsId });
       if (nextWsId) {
         toast('Switched to an available ledger.', 'info');
@@ -835,6 +881,7 @@ export function subscribeWs(wsId) {
 
   unsubTx = fb.onSnapshot(fb.collection(db, 'delights_flow_workspaces', wsId, 'transactions'), (qs) => {
     if (state.workspaceId !== wsId) return;
+    clearSnapBalances();
     const list = []; qs.forEach((d) => list.push({ id: d.id, ...d.data() }));
     list.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
     state.transactions = list;
@@ -923,8 +970,6 @@ export function startFirebaseBackground() {
 }
 
 // --- GESTURE-BACKED SPA BACK NAVIGATION (NO EXIT SCREEN) ---
-// Each modal open and non-overview view pushes a real user-activated history entry.
-// Back closes the top modal first, then returns to Overview; pressing Back on Overview exits natively.
 export function setupBackGuard() {
   try {
     if (!history.state?.dfBase && !history.state?.dfView && !history.state?.dfModal) {
@@ -959,7 +1004,6 @@ export function setupBackGuard() {
       if (!opened.length && !closed.length) return;
       try {
         if (opened.length && closed.length && modalHistoryStack.length && closed.includes(modalHistoryStack[modalHistoryStack.length - 1])) {
-          // Direct modal swap (e.g. tx-modal -> confirm-modal): replace top history entry cleanly
           const prevTop = modalHistoryStack.pop();
           closed.forEach((id) => {
             if (id === prevTop) return;
@@ -1167,8 +1211,15 @@ export function bindCoreEvents() {
   document.querySelectorAll('.quick-person-btn').forEach((b) => b.addEventListener('click', () => { state.activePerson = b.dataset.quickPerson; scheduleRender(); saveUserProfile(); }));
   $('mobile-person-pill').onclick = () => { state.activePerson = state.activePerson === 'person1' ? 'person2' : 'person1'; scheduleRender(); saveUserProfile(); };
 
-  $('confirm-cancel-btn').onclick = () => $('confirm-modal').classList.add('hidden');
-  $('confirm-ok-btn').onclick = async () => { const cb = state.confirmCallback; $('confirm-modal').classList.add('hidden'); if (cb) await cb(); };
+  const closeConfirm = () => { state.confirmCallback = null; $('confirm-modal').classList.add('hidden'); };
+  $('confirm-cancel-btn').onclick = closeConfirm;
+  $('confirm-modal').onclick = (e) => { if (e.target.id === 'confirm-modal') closeConfirm(); };
+  $('confirm-ok-btn').onclick = async () => {
+    const cb = state.confirmCallback;
+    state.confirmCallback = null;
+    $('confirm-modal').classList.add('hidden');
+    if (cb) await cb();
+  };
 
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; $('pwa-install-card')?.classList.remove('hidden'); });
   $('pwa-install-btn')?.addEventListener('click', async () => { if (!deferredInstall) return; deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; $('pwa-install-card')?.classList.add('hidden'); });
