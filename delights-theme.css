@@ -1,0 +1,202 @@
+/* ==========================================================================
+   DELIGHTS FLOW — DELIGHTS SUITE DESIGN SYSTEM (delights-theme.css)
+   Shared Base Theme (Obsidian Dark + Clean Cloud Light)
+   Flow Domain Accents via [data-app="flow"] (Indigo + Emerald)
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* --- Shared Base Theme: Obsidian Dark (Default) --- */
+  --dl-bg-rgb: 11 13 18;
+  --dl-surface-rgb: 19 22 31;
+  --dl-surface-2-rgb: 28 32 45;
+  --dl-border-rgb: 40 46 63;
+  --dl-text-rgb: 243 244 246;
+  --dl-muted-rgb: 142 151 168;
+
+  --dl-bg: #0b0d12;
+  --dl-surface: #13161f;
+  --dl-surface-2: #1c202d;
+  --dl-border: #282e3f;
+  --dl-text: #f3f4f6;
+  --dl-muted: #8e97a8;
+
+  /* --- Shared Semantic Status Tokens --- */
+  --dl-success-rgb: 16 185 129;
+  --dl-warning-rgb: 245 158 11;
+  --dl-danger-rgb: 239 68 68;
+
+  --dl-success: #10b981;
+  --dl-success-soft: rgba(16, 185, 129, 0.14);
+  --dl-warning: #f59e0b;
+  --dl-warning-soft: rgba(245, 158, 11, 0.14);
+  --dl-danger: #ef4444;
+  --dl-danger-soft: rgba(239, 68, 68, 0.14);
+
+  /* --- Default Accent Tokens --- */
+  --dl-accent-rgb: 99 102 241;
+  --dl-accent: #6366f1;
+  --dl-accent-hover: #818cf8;
+  --dl-accent-soft: rgba(99, 102, 241, 0.15);
+  --dl-accent-contrast: #ffffff;
+
+  --dl-secondary-rgb: 148 163 184;
+  --dl-secondary: #94a3b8;
+  --dl-secondary-hover: #cbd5e1;
+  --dl-secondary-soft: rgba(148, 163, 184, 0.15);
+
+  /* --- Shared Geometry & Typography --- */
+  --dl-radius-card: 12px;
+  --dl-radius-ctrl: 8px;
+  --dl-radius-pill: 9999px;
+  --dl-font-sans: "Inter", "Noto Sans Myanmar", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --dl-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* --- Shared Base Theme: Clean Cloud Light Mode --- */
+html.light,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --dl-bg-rgb: 247 248 250;
+  --dl-surface-rgb: 255 255 255;
+  --dl-surface-2-rgb: 238 240 245;
+  --dl-border-rgb: 221 225 234;
+  --dl-text-rgb: 17 24 39;
+  --dl-muted-rgb: 100 116 139;
+
+  --dl-bg: #f7f8fa;
+  --dl-surface: #ffffff;
+  --dl-surface-2: #eef0f5;
+  --dl-border: #dde1ea;
+  --dl-text: #111827;
+  --dl-muted: #64748b;
+
+  --dl-success-rgb: 5 150 105;
+  --dl-warning-rgb: 217 119 6;
+  --dl-danger-rgb: 220 38 38;
+
+  --dl-success: #059669;
+  --dl-success-soft: rgba(5, 150, 105, 0.10);
+  --dl-warning: #d97706;
+  --dl-warning-soft: rgba(217, 119, 6, 0.10);
+  --dl-danger: #dc2626;
+  --dl-danger-soft: rgba(220, 38, 38, 0.10);
+}
+
+/* --- Delights Flow Domain Accents (Money: Indigo | Shop: Emerald) --- */
+[data-app="flow"] {
+  --dl-secondary-rgb: 16 185 129;
+  --dl-secondary: #10b981;
+  --dl-secondary-hover: #34d399;
+  --dl-secondary-soft: rgba(16, 185, 129, 0.15);
+}
+
+html.light[data-app="flow"],
+[data-theme="light"][data-app="flow"] {
+  --dl-accent-rgb: 79 70 229;
+  --dl-accent: #4f46e5;
+  --dl-accent-hover: #4338ca;
+  --dl-accent-soft: rgba(79, 70, 229, 0.10);
+
+  --dl-secondary-rgb: 5 150 105;
+  --dl-secondary: #059669;
+  --dl-secondary-hover: #047857;
+  --dl-secondary-soft: rgba(5, 150, 105, 0.10);
+}
+
+/* ==========================================================================
+   SHARED NATIVE APP POLISH & BASE UTILITIES
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  background-color: var(--dl-bg);
+  color: var(--dl-text);
+  font-family: var(--dl-font-sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea,
+select,
+[contenteditable="true"],
+.dl-selectable {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+*:focus:not(:focus-visible) {
+  outline: none;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--dl-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--dl-accent-soft);
+  color: var(--dl-text);
+}
+
+.dl-mono {
+  font-family: var(--dl-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.dl-card {
+  background-color: var(--dl-surface);
+  border: 1px solid var(--dl-border);
+  border-radius: var(--dl-radius-card);
+}
+
+.dl-control {
+  background-color: var(--dl-surface-2);
+  border: 1px solid var(--dl-border);
+  border-radius: var(--dl-radius-ctrl);
+  color: var(--dl-text);
+}
+
+.dl-btn-primary {
+  background-color: var(--dl-accent);
+  color: var(--dl-accent-contrast);
+  border: 1px solid transparent;
+  border-radius: var(--dl-radius-ctrl);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.dl-btn-primary:hover:not(:disabled) {
+  background-color: var(--dl-accent-hover);
+}
+
+/* Sleek 8px Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--dl-muted-rgb) / 0.28);
+  border-radius: var(--dl-radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--dl-accent-rgb) / 0.55);
+}
